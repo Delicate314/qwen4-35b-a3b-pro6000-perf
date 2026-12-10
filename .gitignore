@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+*.nsys-rep
+*.sqlite
+*.ncu-rep
+*.json.gz
+.DS_Store
+*.log
