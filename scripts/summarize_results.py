@@ -18,12 +18,14 @@ def main():
         status = d.get("status", "OK")
         runs = d.get("runs", {})
         c1 = runs.get("C1_temp0", {})
+        c1_t1 = runs.get("C1_temp1", {})
         pf = runs.get("prefill_sweep", {})
         row = {
             "tag": tag,
             "status": status,
             "C1_avg_tps": c1.get("per_req_decode_tps_avg", ""),
             "C1_peak_tps": c1.get("per_req_decode_tps_max", ""),
+            "C1_t1_avg_tps": c1_t1.get("per_req_decode_tps_avg", ""),
             "C1_step_ms": c1.get("avg_step_ms", ""),
             "C1_acc": c1.get("spec_metrics", {}).get("mean_acceptance_length", ""),
             "C1_ttft_ms": c1.get("ttft_ms_avg", ""),
@@ -37,14 +39,21 @@ def main():
             "C256_agg": runs.get("C256", {}).get("agg_output_tps", ""),
             "C256_ttft": runs.get("C256", {}).get("ttft_ms_avg", ""),
             "C256_p95": runs.get("C256", {}).get("ttft_ms_p95", ""),
+            "C304_agg": runs.get("C304", {}).get("agg_output_tps", ""),
+            "C304_ttft": runs.get("C304", {}).get("ttft_ms_avg", ""),
+            "C320_agg": runs.get("C320", {}).get("agg_output_tps", ""),
+            "C320_ttft": runs.get("C320", {}).get("ttft_ms_avg", ""),
             "C384_agg": runs.get("C384", {}).get("agg_output_tps", ""),
             "C384_ttft": runs.get("C384", {}).get("ttft_ms_avg", ""),
+            "C448_agg": runs.get("C448", {}).get("agg_output_tps", ""),
+            "C448_ttft": runs.get("C448", {}).get("ttft_ms_avg", ""),
         }
         rows.append(row)
 
     hdr = [
         "tag", "status", "C1_avg_tps", "C1_peak_tps", "C1_step_ms", "C1_acc", "C1_ttft_ms",
-        "PF8k_tps", "C32_agg", "C64_agg", "C96_agg", "C128_agg", "C256_agg", "C256_ttft", "C384_agg"
+        "PF8k_tps", "C64_agg", "C96_agg", "C128_agg", "C256_agg", "C256_ttft",
+        "C304_agg", "C384_agg", "C448_agg"
     ]
     print("| " + " | ".join(hdr) + " |")
     print("| " + " | ".join(["---"] * len(hdr)) + " |")

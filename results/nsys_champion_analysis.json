@@ -1,0 +1,1458 @@
+{
+  "C1_decode": {
+    "label": "C1_decode",
+    "rep_path": "/content/profiles/champion_nsys.1.nsys-rep",
+    "idle_stats": {
+      "capture_span_ms": 878.35,
+      "gpu_busy_ms": 835.96,
+      "gpu_idle_ms": 42.39,
+      "gpu_busy_pct": 95.17,
+      "total_kernel_launches": 106715,
+      "gaps_ge_20us_count": 128,
+      "gaps_ge_20us_total_ms": 5.72,
+      "gaps_ge_100us_count": 13,
+      "gaps_ge_100us_total_ms": 2.17,
+      "max_gap_us": 273.3,
+      "memcpy_count": 3674,
+      "memcpy_total_ms": 3.65
+    },
+    "total_kern_ms": 935.71,
+    "categories": [
+      {
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "pct_of_gpu_kern_time": 53.28,
+        "total_ms": 498.54,
+        "instances": 23005,
+        "top_examples": [
+          {
+            "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalig",
+            "ms": 205.44,
+            "inst": 6675,
+            "avg_us": 30.78
+          },
+          {
+            "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalig",
+            "ms": 181.99,
+            "inst": 625,
+            "avg_us": 291.18
+          },
+          {
+            "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalig",
+            "ms": 48.08,
+            "inst": 3649,
+            "avg_us": 13.18
+          }
+        ]
+      },
+      {
+        "category": "MoE_Routing_Quant_Act",
+        "pct_of_gpu_kern_time": 24.53,
+        "total_ms": 229.56,
+        "instances": 23290,
+        "top_examples": [
+          {
+            "name": "fused_moe_kernel",
+            "ms": 194.18,
+            "inst": 7736,
+            "avg_us": 25.1
+          },
+          {
+            "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, (bool)0, (bool)1, (int)128>(const T1 ",
+            "ms": 19.5,
+            "inst": 7736,
+            "avg_us": 2.52
+          },
+          {
+            "name": "void vllm::moe::topkGating<(int)8, (int)256, (int)4, (int)16, (int)32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0, (b",
+            "ms": 9.35,
+            "inst": 3868,
+            "avg_us": 2.42
+          }
+        ]
+      },
+      {
+        "category": "HyperConnections",
+        "pct_of_gpu_kern_time": 10.82,
+        "total_ms": 101.21,
+        "instances": 24192,
+        "top_examples": [
+          {
+            "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_fmaHcDownSiluFma_object_at__tensorptrbf16gmemali",
+            "ms": 44.93,
+            "inst": 7298,
+            "avg_us": 6.16
+          },
+          {
+            "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dslhc_up_gate_mix_small_mHcUpGateMixSmallM_object_at__tensorptrbf",
+            "ms": 37.75,
+            "inst": 8010,
+            "avg_us": 4.71
+          },
+          {
+            "name": "_hc_combine_norm_kernel",
+            "ms": 15.58,
+            "inst": 7914,
+            "avg_us": 1.97
+          }
+        ]
+      },
+      {
+        "category": "GDN_LinearAttn_and_Conv",
+        "pct_of_gpu_kern_time": 2.59,
+        "total_ms": 24.19,
+        "instances": 5400,
+        "top_examples": [
+          {
+            "name": "void <unnamed>::gdn_decode_post_conv_mtp_kernel<__half, (int)2, (bool)1, (int)4>(const __nv_bfloat16 *, const __nv_bfloa",
+            "ms": 16.65,
+            "inst": 2670,
+            "avg_us": 6.24
+          },
+          {
+            "name": "_causal_conv1d_update_kernel",
+            "ms": 7.03,
+            "inst": 2670,
+            "avg_us": 2.63
+          },
+          {
+            "name": "kernel_cutlass_kernel_flashinfergdn_kernelsdelta_rule_dsldelta_rule_sm120_FullyFusedDeltaRuleSm120_object_at__tensorptrf",
+            "ms": 0.32,
+            "inst": 30,
+            "avg_us": 10.63
+          }
+        ]
+      },
+      {
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "pct_of_gpu_kern_time": 2.52,
+        "total_ms": 23.54,
+        "instances": 5418,
+        "top_examples": [
+          {
+            "name": "nvjet_sm120_tst_mma_64x8x128_5_16x8x128_tmaAB_alignCD4_bz_TNNN",
+            "ms": 13.07,
+            "inst": 3649,
+            "avg_us": 3.58
+          },
+          {
+            "name": "nvjet_sm120_tst_mma_320x8x64_2_80x8x64_tmaAB_alignCD4_splitK_TNNN",
+            "ms": 2.93,
+            "inst": 89,
+            "avg_us": 32.89
+          },
+          {
+            "name": "nvjet_sm120_tst_mma_64x8x128_5_16x8x128_tmaAB_alignCD4_splitK_TNNN",
+            "ms": 1.82,
+            "inst": 356,
+            "avg_us": 5.11
+          }
+        ]
+      },
+      {
+        "category": "QSA_SparseAttn_and_Indexer",
+        "pct_of_gpu_kern_time": 2.29,
+        "total_ms": 21.4,
+        "instances": 5030,
+        "top_examples": [
+          {
+            "name": "_qsa_mqa_paged_uniform_kernel",
+            "ms": 5.88,
+            "inst": 979,
+            "avg_us": 6.0
+          },
+          {
+            "name": "_qsa_prepare_kernel",
+            "ms": 5.73,
+            "inst": 1168,
+            "avg_us": 4.91
+          },
+          {
+            "name": "_qsa_nvfp4_splitk_kernel",
+            "ms": 5.0,
+            "inst": 1168,
+            "avg_us": 4.28
+          }
+        ]
+      },
+      {
+        "category": "Other",
+        "pct_of_gpu_kern_time": 1.97,
+        "total_ms": 18.46,
+        "instances": 10106,
+        "top_examples": [
+          {
+            "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &vllm::silu_kernel<c10::BFloat16>, &vllm::packed_silu_kerne",
+            "ms": 12.95,
+            "inst": 7695,
+            "avg_us": 1.68
+          },
+          {
+            "name": "void vllm::persistent::persistent_topk_kernel<(int)512, (unsigned int)4, float>(vllm::persistent::PersistentTopKParams<T",
+            "ms": 1.47,
+            "inst": 990,
+            "avg_us": 1.49
+          },
+          {
+            "name": "_compute_slot_mappings_kernel",
+            "ms": 1.25,
+            "inst": 268,
+            "avg_us": 4.66
+          }
+        ]
+      },
+      {
+        "category": "Elementwise_Copy_Misc",
+        "pct_of_gpu_kern_time": 1.38,
+        "total_ms": 12.96,
+        "instances": 8483,
+        "top_examples": [
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<int>, std::array<char *, (unsigned long)1",
+            "ms": 5.22,
+            "inst": 4041,
+            "avg_us": 1.29
+          },
+          {
+            "name": "void at::native::<unnamed>::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, (int)2, (int)2, (int)-2>(at::cuda::",
+            "ms": 0.89,
+            "inst": 356,
+            "avg_us": 2.51
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_ker",
+            "ms": 0.86,
+            "inst": 181,
+            "avg_us": 4.73
+          }
+        ]
+      },
+      {
+        "category": "Sampling_and_SpecDecode",
+        "pct_of_gpu_kern_time": 0.43,
+        "total_ms": 4.05,
+        "instances": 1251,
+        "top_examples": [
+          {
+            "name": "_resample_kernel",
+            "ms": 1.32,
+            "inst": 89,
+            "avg_us": 14.84
+          },
+          {
+            "name": "_argmax_partial",
+            "ms": 0.58,
+            "inst": 268,
+            "avg_us": 2.18
+          },
+          {
+            "name": "_update_draft_inputs_kernel",
+            "ms": 0.52,
+            "inst": 178,
+            "avg_us": 2.91
+          }
+        ]
+      },
+      {
+        "category": "PLE_Ngram_and_Conv",
+        "pct_of_gpu_kern_time": 0.17,
+        "total_ms": 1.61,
+        "instances": 450,
+        "top_examples": [
+          {
+            "name": "_lookup_ple_embedding_from_pinned_kernel",
+            "ms": 0.51,
+            "inst": 90,
+            "avg_us": 5.65
+          },
+          {
+            "name": "_ple_ngram_ids_kernel",
+            "ms": 0.3,
+            "inst": 90,
+            "avg_us": 3.33
+          },
+          {
+            "name": "_ple_conv_writeback_kernel",
+            "ms": 0.29,
+            "inst": 90,
+            "avg_us": 3.24
+          }
+        ]
+      },
+      {
+        "category": "Norm_and_RoPE",
+        "pct_of_gpu_kern_time": 0.02,
+        "total_ms": 0.19,
+        "instances": 90,
+        "top_examples": [
+          {
+            "name": "_prepare_rope_positions_kernel",
+            "ms": 0.19,
+            "inst": 90,
+            "avg_us": 2.17
+          }
+        ]
+      }
+    ],
+    "top_kernels": [
+      {
+        "pct": 22.0,
+        "total_ms": 205.44,
+        "instances": 6675,
+        "avg_us": 30.78,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o42048i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 20.8,
+        "total_ms": 194.18,
+        "instances": 7736,
+        "avg_us": 25.1,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "fused_moe_kernel"
+      },
+      {
+        "pct": 19.4,
+        "total_ms": 181.99,
+        "instances": 625,
+        "avg_us": 291.18,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o12048i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 5.1,
+        "total_ms": 48.08,
+        "instances": 3649,
+        "avg_us": 13.18,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o44096i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 4.8,
+        "total_ms": 44.93,
+        "instances": 7298,
+        "avg_us": 6.16,
+        "category": "HyperConnections",
+        "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_fmaHcDownSiluFma_object_at__tensorptrbf16gmemalign16o48192i64div81_tensorptrbf16gmemalig"
+      },
+      {
+        "pct": 4.0,
+        "total_ms": 37.75,
+        "instances": 8010,
+        "avg_us": 4.71,
+        "category": "HyperConnections",
+        "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dslhc_up_gate_mix_small_mHcUpGateMixSmallM_object_at__tensorptrbf16gmemalign16o256div81_tensorptrbf16gmem"
+      },
+      {
+        "pct": 3.5,
+        "total_ms": 32.97,
+        "instances": 7298,
+        "avg_us": 4.52,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o42048i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 2.2,
+        "total_ms": 21.01,
+        "instances": 3827,
+        "avg_us": 5.49,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)8"
+      },
+      {
+        "pct": 2.1,
+        "total_ms": 19.5,
+        "instances": 7736,
+        "avg_us": 2.52,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, (bool)0, (bool)1, (int)128>(const T1 *, void *, float *, long, float, float, "
+      },
+      {
+        "pct": 1.8,
+        "total_ms": 16.65,
+        "instances": 2670,
+        "avg_us": 6.24,
+        "category": "GDN_LinearAttn_and_Conv",
+        "name": "void <unnamed>::gdn_decode_post_conv_mtp_kernel<__half, (int)2, (bool)1, (int)4>(const __nv_bfloat16 *, const __nv_bfloat16 *, const __nv_bfloat16 *, const floa"
+      },
+      {
+        "pct": 1.7,
+        "total_ms": 15.58,
+        "instances": 7914,
+        "avg_us": 1.97,
+        "category": "HyperConnections",
+        "name": "_hc_combine_norm_kernel"
+      },
+      {
+        "pct": 1.4,
+        "total_ms": 13.07,
+        "instances": 3649,
+        "avg_us": 3.58,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x8x128_5_16x8x128_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 1.4,
+        "total_ms": 12.95,
+        "instances": 7695,
+        "avg_us": 1.68,
+        "category": "Other",
+        "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &vllm::silu_kernel<c10::BFloat16>, &vllm::packed_silu_kernel<__nv_bfloat162>, (bool)1, (bool)1, (bo"
+      },
+      {
+        "pct": 1.0,
+        "total_ms": 9.35,
+        "instances": 3868,
+        "avg_us": 2.42,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::topkGating<(int)8, (int)256, (int)4, (int)16, (int)32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0, (bool)1, (bool)0>(const T7 *, const bool *"
+      },
+      {
+        "pct": 0.8,
+        "total_ms": 7.03,
+        "instances": 2670,
+        "avg_us": 2.63,
+        "category": "GDN_LinearAttn_and_Conv",
+        "name": "_causal_conv1d_update_kernel"
+      },
+      {
+        "pct": 0.7,
+        "total_ms": 6.34,
+        "instances": 3868,
+        "avg_us": 1.64,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, (int)8, (bool)0>(T1 *, const T1 *, long, int, long, long, const T2 *, const int *, long, long)"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 5.88,
+        "instances": 979,
+        "avg_us": 6.0,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_mqa_paged_uniform_kernel"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 5.73,
+        "instances": 1168,
+        "avg_us": 4.91,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_prepare_kernel"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 5.22,
+        "instances": 4041,
+        "avg_us": 1.29,
+        "category": "Elementwise_Copy_Misc",
+        "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<int>, std::array<char *, (unsigned long)1>, (bool)0>(int, T2, T3)"
+      },
+      {
+        "pct": 0.5,
+        "total_ms": 5.0,
+        "instances": 1168,
+        "avg_us": 4.28,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_nvfp4_splitk_kernel"
+      },
+      {
+        "pct": 0.5,
+        "total_ms": 4.98,
+        "instances": 178,
+        "avg_us": 27.96,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o12048i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 0.4,
+        "total_ms": 3.88,
+        "instances": 1168,
+        "avg_us": 3.32,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_merge_splitk_kernel"
+      },
+      {
+        "pct": 0.3,
+        "total_ms": 2.93,
+        "instances": 89,
+        "avg_us": 32.89,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_320x8x64_2_80x8x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 2.23,
+        "instances": 178,
+        "avg_us": 12.5,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "kernel_cutlass_kernel_vllmmodel_executorkernelslinearcute_dsl_skinny_gemmCuteSkinnyGemm_object_at__tensorptrbf16gmemalign8o14096i64div41_tensorptrbf16gmemalign8"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 1.82,
+        "instances": 356,
+        "avg_us": 5.11,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x8x128_5_16x8x128_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 1.62,
+        "instances": 356,
+        "avg_us": 4.54,
+        "category": "HyperConnections",
+        "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_fmaHcDownSiluFma_object_at__tensorptrbf16gmemalign16o18192i64div81_tensorptrbf16gmemalig"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 1.47,
+        "instances": 990,
+        "avg_us": 1.49,
+        "category": "Other",
+        "name": "void vllm::persistent::persistent_topk_kernel<(int)512, (unsigned int)4, float>(vllm::persistent::PersistentTopKParams<T3>)"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 1.4,
+        "instances": 731,
+        "avg_us": 1.92,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, __nv_bfloat16, float, __nv_bfloat16, (bool)0, float, __nv_bfloat16, __nv_bfloat16, (bool)1, (bo"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 1.32,
+        "instances": 89,
+        "avg_us": 14.84,
+        "category": "Sampling_and_SpecDecode",
+        "name": "_resample_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 1.25,
+        "instances": 268,
+        "avg_us": 4.66,
+        "category": "Other",
+        "name": "_compute_slot_mappings_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 1.11,
+        "instances": 30,
+        "avg_us": 36.84,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.89,
+        "instances": 356,
+        "avg_us": 2.51,
+        "category": "Elementwise_Copy_Misc",
+        "name": "void at::native::<unnamed>::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, (int)2, (int)2, (int)-2>(at::cuda::detail::TensorInfo<T1, T3>, at::cuda::de"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.88,
+        "instances": 536,
+        "avg_us": 1.64,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_build_qsa_metadata_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.86,
+        "instances": 181,
+        "avg_us": 4.73,
+        "category": "Elementwise_Copy_Misc",
+        "name": "void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_kernel_impl<at::native::OpaqueType<(int)2>>"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.85,
+        "instances": 219,
+        "avg_us": 3.9,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)7"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.78,
+        "instances": 89,
+        "avg_us": 8.8,
+        "category": "Other",
+        "name": "_compute_local_logits_stats_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.74,
+        "instances": 537,
+        "avg_us": 1.38,
+        "category": "Elementwise_Copy_Misc",
+        "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambd"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.69,
+        "instances": 89,
+        "avg_us": 7.73,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x16x64_5_64x8x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.67,
+        "instances": 82,
+        "avg_us": 8.15,
+        "category": "HyperConnections",
+        "name": "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_mmaHcDownSiluMma_object_at__tensorptrbf16_gmem_align16_o_i64_div81_tensorptrbf16_gmem_al"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.63,
+        "instances": 270,
+        "avg_us": 2.33,
+        "category": "Elementwise_Copy_Misc",
+        "name": "void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void at::native::index_kernel_impl<at::native::OpaqueType<(int)8>>"
+      }
+    ],
+    "top_apis": [
+      {
+        "pct": 84.5,
+        "total_ms": 550.32,
+        "calls": 90,
+        "name": "cudaEventSynchronize"
+      },
+      {
+        "pct": 10.0,
+        "total_ms": 65.3,
+        "calls": 313,
+        "name": "cudaGraphLaunch_v10000"
+      },
+      {
+        "pct": 2.0,
+        "total_ms": 12.73,
+        "calls": 2961,
+        "name": "cudaMemcpyAsync"
+      },
+      {
+        "pct": 1.6,
+        "total_ms": 10.66,
+        "calls": 2906,
+        "name": "cudaLaunchKernel"
+      },
+      {
+        "pct": 1.1,
+        "total_ms": 6.87,
+        "calls": 2151,
+        "name": "cuLaunchKernelEx"
+      },
+      {
+        "pct": 0.4,
+        "total_ms": 2.6,
+        "calls": 1698,
+        "name": "cudaEventQuery"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.68,
+        "calls": 810,
+        "name": "cudaEventRecordWithFlags_v11010"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.55,
+        "calls": 121,
+        "name": "cudaLaunchKernelExC_v11060"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 0.42,
+        "calls": 1620,
+        "name": "cudaStreamIsCapturing_v10000"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.3,
+        "calls": 3027,
+        "name": "cuKernelGetName"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.27,
+        "calls": 180,
+        "name": "cudaEventRecord"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.18,
+        "calls": 92,
+        "name": "cudaStreamWaitEvent"
+      }
+    ],
+    "mem_ops": [
+      {
+        "Time (%)": "62.1",
+        "Total Time (ns)": "2820600",
+        "Count": "2686",
+        "Avg (ns)": "1050.1",
+        "Med (ns)": "1056.0",
+        "Min (ns)": "800",
+        "Max (ns)": "1632",
+        "StdDev (ns)": "126.3",
+        "Operation": "[CUDA memcpy Device-to-Device]"
+      },
+      {
+        "Time (%)": "19.7",
+        "Total Time (ns)": "894685",
+        "Count": "990",
+        "Avg (ns)": "903.7",
+        "Med (ns)": "896.0",
+        "Min (ns)": "863",
+        "Max (ns)": "1152",
+        "StdDev (ns)": "36.8",
+        "Operation": "[CUDA memset]"
+      },
+      {
+        "Time (%)": "13.4",
+        "Total Time (ns)": "610271",
+        "Count": "630",
+        "Avg (ns)": "968.7",
+        "Med (ns)": "960.0",
+        "Min (ns)": "288",
+        "Max (ns)": "1696",
+        "StdDev (ns)": "316.8",
+        "Operation": "[CUDA memcpy Host-to-Device]"
+      },
+      {
+        "Time (%)": "4.8",
+        "Total Time (ns)": "218111",
+        "Count": "358",
+        "Avg (ns)": "609.2",
+        "Med (ns)": "416.0",
+        "Min (ns)": "384",
+        "Max (ns)": "1824",
+        "StdDev (ns)": "326.4",
+        "Operation": "[CUDA memcpy Device-to-Host]"
+      }
+    ]
+  },
+  "C64_decode": {
+    "label": "C64_decode",
+    "rep_path": "/content/profiles/champion_nsys.2.nsys-rep",
+    "idle_stats": {
+      "capture_span_ms": 2271.52,
+      "gpu_busy_ms": 2235.88,
+      "gpu_idle_ms": 35.64,
+      "gpu_busy_pct": 98.43,
+      "total_kernel_launches": 114866,
+      "gaps_ge_20us_count": 23,
+      "gaps_ge_20us_total_ms": 3.9,
+      "gaps_ge_100us_count": 7,
+      "gaps_ge_100us_total_ms": 3.06,
+      "max_gap_us": 1740.6,
+      "memcpy_count": 2812,
+      "memcpy_total_ms": 3.1
+    },
+    "total_kern_ms": 2404.41,
+    "categories": [
+      {
+        "category": "MoE_Routing_Quant_Act",
+        "pct_of_gpu_kern_time": 42.25,
+        "total_ms": 1015.92,
+        "instances": 24080,
+        "top_examples": [
+          {
+            "name": "fused_moe_kernel",
+            "ms": 955.88,
+            "inst": 6020,
+            "avg_us": 158.78
+          },
+          {
+            "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, (bool)0, (bool)1, (int)128>(const T1 ",
+            "ms": 18.69,
+            "inst": 6020,
+            "avg_us": 3.11
+          },
+          {
+            "name": "void vllm::moe::moe_align_block_size_kernel<int>(const T1 *, int *, int *, int *, int *, int, int, int, int, unsigned lo",
+            "ms": 14.57,
+            "inst": 3010,
+            "avg_us": 4.84
+          }
+        ]
+      },
+      {
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "pct_of_gpu_kern_time": 29.24,
+        "total_ms": 703.15,
+        "instances": 48580,
+        "top_examples": [
+          {
+            "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x64_32x4_tn_align8>(T1::Params)",
+            "ms": 152.8,
+            "inst": 210,
+            "avg_us": 727.61
+          },
+          {
+            "name": "nvjet_sm120_tst_mma_112x256x64_2_112x32x64_tmaAB_alignCD4_bz_TNNN",
+            "ms": 122.49,
+            "inst": 2100,
+            "avg_us": 58.33
+          },
+          {
+            "name": "nvjet_sm120_tst_mma_64x64x64_6_16x64x64_tmaAB_alignCD4_splitK_TNNN",
+            "ms": 86.09,
+            "inst": 8890,
+            "avg_us": 9.68
+          }
+        ]
+      },
+      {
+        "category": "GDN_LinearAttn_and_Conv",
+        "pct_of_gpu_kern_time": 19.63,
+        "total_ms": 471.93,
+        "instances": 4200,
+        "top_examples": [
+          {
+            "name": "void <unnamed>::gdn_decode_16bit_kernel<__half, (int)2, (bool)1>(const __nv_bfloat16 *, const __nv_bfloat16 *, const __n",
+            "ms": 457.39,
+            "inst": 2100,
+            "avg_us": 217.81
+          },
+          {
+            "name": "_causal_conv1d_update_kernel",
+            "ms": 14.54,
+            "inst": 2100,
+            "avg_us": 6.92
+          }
+        ]
+      },
+      {
+        "category": "HyperConnections",
+        "pct_of_gpu_kern_time": 2.85,
+        "total_ms": 68.54,
+        "instances": 18830,
+        "top_examples": [
+          {
+            "name": "_hc_combine_norm_kernel",
+            "ms": 38.82,
+            "inst": 6160,
+            "avg_us": 6.3
+          },
+          {
+            "name": "_hc_gate_mix_kernel",
+            "ms": 21.08,
+            "inst": 6300,
+            "avg_us": 3.35
+          },
+          {
+            "name": "_hc_silu_kernel",
+            "ms": 8.28,
+            "inst": 6300,
+            "avg_us": 1.31
+          }
+        ]
+      },
+      {
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "pct_of_gpu_kern_time": 1.73,
+        "total_ms": 41.52,
+        "instances": 3010,
+        "top_examples": [
+          {
+            "name": "std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (b",
+            "ms": 41.52,
+            "inst": 3010,
+            "avg_us": 13.79
+          }
+        ]
+      },
+      {
+        "category": "QSA_SparseAttn_and_Indexer",
+        "pct_of_gpu_kern_time": 1.65,
+        "total_ms": 39.73,
+        "instances": 3150,
+        "top_examples": [
+          {
+            "name": "_qsa_nvfp4_splitk_kernel",
+            "ms": 18.62,
+            "inst": 910,
+            "avg_us": 20.46
+          },
+          {
+            "name": "_qsa_mqa_paged_uniform_kernel",
+            "ms": 14.96,
+            "inst": 770,
+            "avg_us": 19.43
+          },
+          {
+            "name": "_qsa_prepare_kernel",
+            "ms": 4.77,
+            "inst": 910,
+            "avg_us": 5.25
+          }
+        ]
+      },
+      {
+        "category": "Other",
+        "pct_of_gpu_kern_time": 1.27,
+        "total_ms": 30.48,
+        "instances": 7840,
+        "top_examples": [
+          {
+            "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &vllm::silu_kernel<c10::BFloat16>, &vllm::packed_silu_kerne",
+            "ms": 16.74,
+            "inst": 5880,
+            "avg_us": 2.85
+          },
+          {
+            "name": "_compute_local_logits_stats_kernel",
+            "ms": 4.58,
+            "inst": 70,
+            "avg_us": 65.45
+          },
+          {
+            "name": "void vllm::persistent::persistent_topk_kernel<(int)512, (unsigned int)4, float>(vllm::persistent::PersistentTopKParams<T",
+            "ms": 3.94,
+            "inst": 770,
+            "avg_us": 5.12
+          }
+        ]
+      },
+      {
+        "category": "PLE_Ngram_and_Conv",
+        "pct_of_gpu_kern_time": 0.63,
+        "total_ms": 15.12,
+        "instances": 350,
+        "top_examples": [
+          {
+            "name": "_lookup_ple_embedding_from_pinned_kernel",
+            "ms": 12.96,
+            "inst": 70,
+            "avg_us": 185.13
+          },
+          {
+            "name": "_ple_conv_kernel",
+            "ms": 0.97,
+            "inst": 70,
+            "avg_us": 13.82
+          },
+          {
+            "name": "_ple_gate_kernel",
+            "ms": 0.54,
+            "inst": 70,
+            "avg_us": 7.68
+          }
+        ]
+      },
+      {
+        "category": "Sampling_and_SpecDecode",
+        "pct_of_gpu_kern_time": 0.38,
+        "total_ms": 9.1,
+        "instances": 980,
+        "top_examples": [
+          {
+            "name": "_argmax_partial",
+            "ms": 3.89,
+            "inst": 210,
+            "avg_us": 18.53
+          },
+          {
+            "name": "_resample_kernel",
+            "ms": 3.16,
+            "inst": 70,
+            "avg_us": 45.2
+          },
+          {
+            "name": "_update_draft_inputs_kernel",
+            "ms": 0.48,
+            "inst": 140,
+            "avg_us": 3.42
+          }
+        ]
+      },
+      {
+        "category": "Elementwise_Copy_Misc",
+        "pct_of_gpu_kern_time": 0.36,
+        "total_ms": 8.7,
+        "instances": 3776,
+        "top_examples": [
+          {
+            "name": "precopy_mamba_align_fused_kernel",
+            "ms": 2.47,
+            "inst": 70,
+            "avg_us": 35.24
+          },
+          {
+            "name": "void at::native::vectorized_gather_kernel<(int)16, long>(char *, char *, T2 *, int, long, long, long, long, bool)",
+            "ms": 1.09,
+            "inst": 560,
+            "avg_us": 1.95
+          },
+          {
+            "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (i",
+            "ms": 0.64,
+            "inst": 420,
+            "avg_us": 1.53
+          }
+        ]
+      },
+      {
+        "category": "Norm_and_RoPE",
+        "pct_of_gpu_kern_time": 0.01,
+        "total_ms": 0.22,
+        "instances": 70,
+        "top_examples": [
+          {
+            "name": "_prepare_rope_positions_kernel",
+            "ms": 0.22,
+            "inst": 70,
+            "avg_us": 3.1
+          }
+        ]
+      }
+    ],
+    "top_kernels": [
+      {
+        "pct": 39.8,
+        "total_ms": 955.88,
+        "instances": 6020,
+        "avg_us": 158.78,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "fused_moe_kernel"
+      },
+      {
+        "pct": 19.0,
+        "total_ms": 457.39,
+        "instances": 2100,
+        "avg_us": 217.81,
+        "category": "GDN_LinearAttn_and_Conv",
+        "name": "void <unnamed>::gdn_decode_16bit_kernel<__half, (int)2, (bool)1>(const __nv_bfloat16 *, const __nv_bfloat16 *, const __nv_bfloat16 *, const float *, const void "
+      },
+      {
+        "pct": 6.4,
+        "total_ms": 152.8,
+        "instances": 210,
+        "avg_us": 727.61,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x64_32x4_tn_align8>(T1::Params)"
+      },
+      {
+        "pct": 5.1,
+        "total_ms": 122.49,
+        "instances": 2100,
+        "avg_us": 58.33,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_112x256x64_2_112x32x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 3.6,
+        "total_ms": 86.09,
+        "instances": 8890,
+        "avg_us": 9.68,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x64x64_6_16x64x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 2.8,
+        "total_ms": 66.44,
+        "instances": 3080,
+        "avg_us": 21.57,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_96x128x64_3_96x16x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 2.4,
+        "total_ms": 56.88,
+        "instances": 70,
+        "avg_us": 812.59,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 2.3,
+        "total_ms": 54.74,
+        "instances": 17920,
+        "avg_us": 3.05,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, __nv_bfloat16, float, __nv_bfloat16, (bool)0, float, __nv_bfloat16, __nv_bfloat16, (bool)1, (bo"
+      },
+      {
+        "pct": 1.8,
+        "total_ms": 44.07,
+        "instances": 5880,
+        "avg_us": 7.5,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_96x128x64_3_96x16x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 1.7,
+        "total_ms": 41.52,
+        "instances": 3010,
+        "avg_us": 13.79,
+        "category": "Dense_SkinnyGEMM_CuTeDSL",
+        "name": "std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)7"
+      },
+      {
+        "pct": 1.6,
+        "total_ms": 38.82,
+        "instances": 6160,
+        "avg_us": 6.3,
+        "category": "HyperConnections",
+        "name": "_hc_combine_norm_kernel"
+      },
+      {
+        "pct": 1.4,
+        "total_ms": 32.9,
+        "instances": 2870,
+        "avg_us": 11.46,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_96x128x64_3_48x32x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 1.1,
+        "total_ms": 26.44,
+        "instances": 770,
+        "avg_us": 34.34,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x128x64_3_64x32x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 0.9,
+        "total_ms": 21.08,
+        "instances": 6300,
+        "avg_us": 3.35,
+        "category": "HyperConnections",
+        "name": "_hc_gate_mix_kernel"
+      },
+      {
+        "pct": 0.8,
+        "total_ms": 18.69,
+        "instances": 6020,
+        "avg_us": 3.11,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fn, (bool)0, (bool)1, (int)128>(const T1 *, void *, float *, long, float, float, "
+      },
+      {
+        "pct": 0.8,
+        "total_ms": 18.62,
+        "instances": 910,
+        "avg_us": 20.46,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_nvfp4_splitk_kernel"
+      },
+      {
+        "pct": 0.8,
+        "total_ms": 18.25,
+        "instances": 3290,
+        "avg_us": 5.55,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x64x64_6_16x64x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 0.7,
+        "total_ms": 16.74,
+        "instances": 5880,
+        "avg_us": 2.85,
+        "category": "Other",
+        "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &vllm::silu_kernel<c10::BFloat16>, &vllm::packed_silu_kernel<__nv_bfloat162>, (bool)1, (bool)1, (bo"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 14.96,
+        "instances": 770,
+        "avg_us": 19.43,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_mqa_paged_uniform_kernel"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 14.57,
+        "instances": 3010,
+        "avg_us": 4.84,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::moe_align_block_size_kernel<int>(const T1 *, int *, int *, int *, int *, int, int, int, int, unsigned long, int *, int, int, bool)"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 14.54,
+        "instances": 2100,
+        "avg_us": 6.92,
+        "category": "GDN_LinearAttn_and_Conv",
+        "name": "_causal_conv1d_update_kernel"
+      },
+      {
+        "pct": 0.6,
+        "total_ms": 14.53,
+        "instances": 2240,
+        "avg_us": 6.49,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.5,
+        "total_ms": 12.96,
+        "instances": 70,
+        "avg_us": 185.13,
+        "category": "PLE_Ngram_and_Conv",
+        "name": "_lookup_ple_embedding_from_pinned_kernel"
+      },
+      {
+        "pct": 0.5,
+        "total_ms": 12.31,
+        "instances": 140,
+        "avg_us": 87.9,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "_grouped_gemma_rmsnorm_kernel"
+      },
+      {
+        "pct": 0.4,
+        "total_ms": 10.6,
+        "instances": 3010,
+        "avg_us": 3.52,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::topkGating<(int)8, (int)256, (int)4, (int)16, (int)32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0, (bool)1, (bool)0>(const T7 *, const bool *"
+      },
+      {
+        "pct": 0.3,
+        "total_ms": 8.28,
+        "instances": 6300,
+        "avg_us": 1.31,
+        "category": "HyperConnections",
+        "name": "_hc_silu_kernel"
+      },
+      {
+        "pct": 0.3,
+        "total_ms": 8.27,
+        "instances": 3010,
+        "avg_us": 2.75,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, (int)8, (bool)0>(T1 *, const T1 *, long, int, long, long, const T2 *, const int *, long, long)"
+      },
+      {
+        "pct": 0.3,
+        "total_ms": 7.91,
+        "instances": 3010,
+        "avg_us": 2.63,
+        "category": "MoE_Routing_Quant_Act",
+        "name": "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(const T1 *, int *, int *, int *, unsigned long, int, int, int, bool, int *)"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 4.77,
+        "instances": 910,
+        "avg_us": 5.25,
+        "category": "QSA_SparseAttn_and_Indexer",
+        "name": "_qsa_prepare_kernel"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 4.58,
+        "instances": 70,
+        "avg_us": 65.45,
+        "category": "Other",
+        "name": "_compute_local_logits_stats_kernel"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 4.4,
+        "instances": 140,
+        "avg_us": 31.45,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x112x64_3_32x56x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 3.94,
+        "instances": 770,
+        "avg_us": 5.12,
+        "category": "Other",
+        "name": "void vllm::persistent::persistent_topk_kernel<(int)512, (unsigned int)4, float>(vllm::persistent::PersistentTopKParams<T3>)"
+      },
+      {
+        "pct": 0.2,
+        "total_ms": 3.89,
+        "instances": 210,
+        "avg_us": 18.53,
+        "category": "Sampling_and_SpecDecode",
+        "name": "_argmax_partial"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 3.35,
+        "instances": 280,
+        "avg_us": 11.98,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_96x64x64_4_96x16x64_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 3.16,
+        "instances": 70,
+        "avg_us": 45.2,
+        "category": "Sampling_and_SpecDecode",
+        "name": "_resample_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.47,
+        "instances": 420,
+        "avg_us": 5.89,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_splitK_TNNN"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.47,
+        "instances": 70,
+        "avg_us": 35.29,
+        "category": "Other",
+        "name": "postprocess_mamba_fused_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.47,
+        "instances": 70,
+        "avg_us": 35.24,
+        "category": "Elementwise_Copy_Misc",
+        "name": "precopy_mamba_align_fused_kernel"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.42,
+        "instances": 70,
+        "avg_us": 34.52,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x128x64_3_32x64x64_tmaAB_alignCD4_bz_TNNN"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.01,
+        "instances": 70,
+        "avg_us": 28.78,
+        "category": "Dense_cuBLAS_CUTLASS_GEMM",
+        "name": "nvjet_sm120_tst_mma_128x96x64_3_64x24x64_tmaAB_alignCD4_bz_TNNN"
+      }
+    ],
+    "top_apis": [
+      {
+        "pct": 94.9,
+        "total_ms": 1814.03,
+        "calls": 70,
+        "name": "cudaEventSynchronize"
+      },
+      {
+        "pct": 3.7,
+        "total_ms": 70.28,
+        "calls": 210,
+        "name": "cudaGraphLaunch_v10000"
+      },
+      {
+        "pct": 0.5,
+        "total_ms": 9.74,
+        "calls": 2252,
+        "name": "cudaMemcpyAsync"
+      },
+      {
+        "pct": 0.4,
+        "total_ms": 8.58,
+        "calls": 2306,
+        "name": "cudaLaunchKernel"
+      },
+      {
+        "pct": 0.3,
+        "total_ms": 5.44,
+        "calls": 1680,
+        "name": "cuLaunchKernelEx"
+      },
+      {
+        "pct": 0.1,
+        "total_ms": 2.05,
+        "calls": 1320,
+        "name": "cudaEventQuery"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.56,
+        "calls": 630,
+        "name": "cudaEventRecordWithFlags_v11010"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.33,
+        "calls": 1260,
+        "name": "cudaStreamIsCapturing_v10000"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.24,
+        "calls": 2306,
+        "name": "cuKernelGetName"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.21,
+        "calls": 140,
+        "name": "cudaEventRecord"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.14,
+        "calls": 140,
+        "name": "cudaEventCreateWithFlags"
+      },
+      {
+        "pct": 0.0,
+        "total_ms": 0.13,
+        "calls": 140,
+        "name": "cudaEventDestroy"
+      }
+    ],
+    "mem_ops": [
+      {
+        "Time (%)": "63.7",
+        "Total Time (ns)": "2427126",
+        "Count": "2042",
+        "Avg (ns)": "1188.6",
+        "Med (ns)": "960.0",
+        "Min (ns)": "800",
+        "Max (ns)": "5024",
+        "StdDev (ns)": "698.0",
+        "Operation": "[CUDA memcpy Device-to-Device]"
+      },
+      {
+        "Time (%)": "18.6",
+        "Total Time (ns)": "707583",
+        "Count": "700",
+        "Avg (ns)": "1010.8",
+        "Med (ns)": "992.0",
+        "Min (ns)": "960",
+        "Max (ns)": "1248",
+        "StdDev (ns)": "36.9",
+        "Operation": "[CUDA memset]"
+      },
+      {
+        "Time (%)": "12.8",
+        "Total Time (ns)": "486047",
+        "Count": "490",
+        "Avg (ns)": "991.9",
+        "Med (ns)": "960.0",
+        "Min (ns)": "320",
+        "Max (ns)": "1728",
+        "StdDev (ns)": "290.3",
+        "Operation": "[CUDA memcpy Host-to-Device]"
+      },
+      {
+        "Time (%)": "5.0",
+        "Total Time (ns)": "189919",
+        "Count": "280",
+        "Avg (ns)": "678.3",
+        "Med (ns)": "448.0",
+        "Min (ns)": "384",
+        "Max (ns)": "1760",
+        "StdDev (ns)": "353.2",
+        "Operation": "[CUDA memcpy Device-to-Host]"
+      }
+    ]
+  }
+}
