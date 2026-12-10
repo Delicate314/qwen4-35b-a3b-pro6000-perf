@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--concurrencies", default="8,32,64,96,128,256")
     ap.add_argument("--prefill-lens", default="128,2048,8192")
     ap.add_argument("--skip-temp1", action="store_true")
+    ap.add_argument("--quality-out", default="")
     ap.add_argument("--keep-running", action="store_true")
     ap.add_argument("--startup-timeout", type=int, default=360)
     args = ap.parse_args()
@@ -150,6 +151,10 @@ def main():
         bench_cmd.append("--skip-temp1")
 
     rc = subprocess.run(bench_cmd).returncode
+
+    if args.quality_out and rc == 0:
+        print(f"=== [{args.tag}] Running quality verification... ===", flush=True)
+        subprocess.run(["python3", "/content/verify_quality.py", "--tag", args.tag, "--output", args.quality_out])
 
     # Augment JSON with config and startup diagnostics
     startup_info = parse_startup_log(log_path)
