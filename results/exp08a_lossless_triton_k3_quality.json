@@ -1,0 +1,37 @@
+{
+  "tag": "exp08a_lossless_triton_k3",
+  "tests": [
+    {
+      "name": "math_exact_4260",
+      "passed": true,
+      "content": "## Step 1: Multiplication\n137 \u00d7 29 = 137 \u00d7 30 \u2212 137 = 4110 \u2212 137 = **3973**\n\n## Step 2: Subtraction\n482 \u2212 195 = **287**\n\n## Step 3: Addition\n3973 + 287 = **4260**\n\n**Final answer: 4260**",
+      "has_reasoning": true
+    },
+    {
+      "name": "python_and_10th_prime_29",
+      "passed": true,
+      "content": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime number.\"\"\"\n    if n < 2:\n        return False\n    if n < 4:                      # 2 and 3\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5 "
+    },
+    {
+      "name": "niah_8k_recall",
+      "passed": true,
+      "prompt_tokens": 11598,
+      "content": "COBALT-7394-QUARTZ"
+    },
+    {
+      "name": "tool_call_qwen4",
+      "passed": true,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-b470695bdcfc3dd6",
+          "type": "function",
+          "function": {
+            "name": "get_gpu_temp",
+            "arguments": "{\"gpu_id\": 0}"
+          }
+        }
+      ]
+    }
+  ],
+  "summary": "4/4 passed"
+}

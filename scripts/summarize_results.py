@@ -9,7 +9,7 @@ import sys
 
 def main():
     res_dir = os.path.join(os.path.dirname(__file__), "..", "results")
-    files = sorted(glob.glob(os.path.join(res_dir, "exp*.json")))
+    files = sorted(f for f in glob.glob(os.path.join(res_dir, "exp*.json")) if not f.endswith("_quality.json"))
     rows = []
     for fp in files:
         with open(fp) as f:
@@ -37,12 +37,14 @@ def main():
             "C256_agg": runs.get("C256", {}).get("agg_output_tps", ""),
             "C256_ttft": runs.get("C256", {}).get("ttft_ms_avg", ""),
             "C256_p95": runs.get("C256", {}).get("ttft_ms_p95", ""),
+            "C384_agg": runs.get("C384", {}).get("agg_output_tps", ""),
+            "C384_ttft": runs.get("C384", {}).get("ttft_ms_avg", ""),
         }
         rows.append(row)
 
     hdr = [
         "tag", "status", "C1_avg_tps", "C1_peak_tps", "C1_step_ms", "C1_acc", "C1_ttft_ms",
-        "PF8k_tps", "C32_agg", "C64_agg", "C96_agg", "C96_ttft", "C128_agg", "C256_agg", "C256_ttft"
+        "PF8k_tps", "C32_agg", "C64_agg", "C96_agg", "C128_agg", "C256_agg", "C256_ttft", "C384_agg"
     ]
     print("| " + " | ".join(hdr) + " |")
     print("| " + " | ".join(["---"] * len(hdr)) + " |")
