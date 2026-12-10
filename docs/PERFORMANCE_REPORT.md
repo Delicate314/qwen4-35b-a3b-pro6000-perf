@@ -180,11 +180,51 @@ With our optimized vLLM configuration (`exp10a/b/d`), the GPU is already operati
 
 ---
 
-## 7. Production Service Restoration & Verification
+## 7. Breaking 400–550+ tok/s Strictly Lossless: SGLang `main` + DFlash2 Experiments (`sgl00`–`sgl12`)
 
-The optimal all-around multimodal-compatible configuration (**`exp10b_humming_fp16ssm_k2_mm`**, see [`configs/start_vllm_production_balanced.sh`](../configs/start_vllm_production_balanced.sh)) has been deployed live to `/content/start_vllm.sh` on `pro6000` (with the original launch script preserved at `/content/start_vllm.sh.orig`), listening on `0.0.0.0:8000` with `--served-model-name qwen4-35b-a3b-fp8-abliterated`, preserving full compatibility with `dsh`, `keepalive_pro6000.py`, and `tunnel_pro6000.py`.
+To break past the `~305 tok/s` native-MTP ceiling on the **exact existing FP8 checkpoint** with **strict zero precision loss** (no NVFP4 weight downgrade, exact `float32` GDN SSM state, unquantized `bfloat16` KV cache & QSA indexer, and mathematically exact lossless block verification `arXiv:2403.10444 Algorithm 2`), we deployed an isolated SGLang `main` environment (`/content/venv_sglang`, Python 3.12, `torch 2.14.1+cu130` natively matching Colab Driver 580.82.07 CUDA 13.0, `sgl_kernel 0.4.11`, `flashinfer 0.7.6.post1`, native `--reasoning-parser qwen4` and `--tool-call-parser qwen4`) paired with the `790 MB` block-8 diffusion drafters `incoai/Qwen4-35B-A3B-DFlash2` (long-context fine-tuned) and `RadixArk/Qwen4-35B-A3B-Dflash2` (base).
 
-Post-restoration verification (`results/live_restored_quality.json`):
-- `/health`: **HTTP 200** (verified both on VM `127.0.0.1:8000` and through local `tunnel_pro6000.py` `http://127.0.0.1:8000/health`).
-- `/v1/models`: exposes `qwen4-35b-a3b-fp8-abliterated` (`max_model_len=1,048,576`).
-- End-to-end quality suite (`scripts/verify_quality.py`): **4/4 passed** (exact arithmetic `4260` with `qwen4` reasoning parser, Python prime function, 11,598-token NIAH `COBALT-7394-QUARTZ`, and `qwen4` structured tool call `get_gpu_temp`).
+### 7.1 Key Architectural & Kernel Engineering Findings
+
+1. **SGLang Lossless GDN Tuple Cache**: Unlike vLLM's `k+1` FP32 SSM snapshot writes, SGLang's `Lossless GDN tuple cache` stores compact `(u, k, g)` rings (`0.360 GB` total for 49 spec slots × 8 draft tokens), eliminating 8× FP32 SSM write-back overhead while keeping GDN recurrence **100% bit-exact FP32**.
+2. **SM120 Triton 3.8.0 MoE Autotuning (`scripts/tune_sglang_sm120_moe.py`)**: SGLang lacked an RTX PRO 6000 Blackwell (`SM120`, 99 KiB shared memory) config for `E=256, N=512, block_shape=[128,128]` (and vLLM's Triton 3.6.0 config exceeded SM120's 101,376 B shared memory limit at 110,592 B). Autotuning both `up/gate` and `_down` directly on this GPU (`configs/sglang_triton_sm120/`) cut `M=8` MoE `-11%` (`65.1 → 57.9 us/L`), `M=32` `-12.1%` (`-1.67 ms/step`), lifted `C=4/16` by `+19–24%`, and boosted `C=1` peak from `445.1 → 517.8 tok/s`.
+3. **`nsys` Kernel & PDL Attribution (`results/nsys_sglang_dflash2_c1.json`)**:
+   - At `12.39 ms/step` (`sgl02`), **GPU compute (`10.82 ms/step`) is already at 90–100% physical GDDR7 Roofline**: Target 40L (`M=8`) = `9.04 ms` (MoE `3.06 ms` @ `1,515 GB/s`, Target `lm_head` `0.680 ms` @ `1,495 GB/s`), 5-layer DFlash2 draft = `0.643 ms`, Draft `lm_head` = `0.674 ms`. Chronological timestamps confirmed CUDA PDL launched `act_and_mul_kernel` (`+1.0 us` net) and `_layer_norm_fwd_1pass_kernel` (`+1.6 us` net) early without adding critical-path latency.
+   - **True remaining bottleneck**: **`1.54 ms/step` GPU idle bubble** between verify and draft, including **`391 us/step`** from two FlashInfer CPU `plan()` syncs (`199 + 192 us`). Switching `--speculative-draft-attention-backend triton` + `--mamba-backend flashinfer` (`sgl07`) cut step time **`12.19 → 11.60 ms/step` (`-0.59 ms/step`)**, pushing `math_reasoning` to **`354.7 tok/s`**, `cuda_kernel` **`+30.5%`**, and live sustained peak to **`557.4 tok/s`**.
+
+### 7.2 Controlled SGLang + DFlash2 Benchmark Matrix (`sgl00`–`sgl12`, All Strictly Lossless `FP8 + BF16 KV + FP32 SSM`)
+
+| Exp Tag | Configuration | Step (med) | `math` (t=0/t=1) | `code` (t=0/t=1) | `cuda` / `json` (1K) | `C=1` Peak (AL max) | `C=4` / `C=16` Agg | Quality |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `sgl00` | No-spec baseline (SM120 Triton) | 6.20 ms | 161.8 / 91.4 | 161.9 / 92.0 | 161.5 / 161.5 | 161.9 (1.00) | 463 / 1,214 | **4/4 PASS** |
+| `sgl01` | DFlash2 `incoai` + untuned Triton | 12.63 ms | 336.0 / 303.8 | 217.6 / 202.3 | 237.9 / 317.9 | 445.1 (5.62) | 422 / 1,004 | **4/4 PASS** |
+| `sgl02` | DFlash2 `incoai` + SM120 Triton + cutlass FP8 | 12.19 ms | 321.9 / 312.5 | 230.3 / 211.2 | 211.9 / 261.2 | 517.8 (6.33) | 502 / 1,240 | **4/4 PASS** |
+| `sgl03` | DFlash2 `incoai` + DeepGEMM MoE | 13.06 ms | 303.3 / 260.6 | 208.2 / 205.4 | 209.5 / 248.9 | 472.9 (6.17) | 456 / 1,165 | **4/4 PASS** |
+| `sgl04` | DFlash2 `incoai` + CUTLASS MoE | FAIL | — | — | — | — | — | SM120 unsupported |
+| `sgl05` | `sgl02` + `--mamba-backend flashinfer` | 12.08 ms | 340.9 / **329.7** | 219.7 / 201.1 | 213.0 / 268.2 | 449.4 (6.03) | 474 / 1,161 | **4/4 PASS** |
+| `sgl06` | DFlash2 `RadixArk` base + SM120 Triton | 12.19 ms | 314.8 / 307.2 | **235.0** / 191.6 | 223.6 / 255.4 | 491.8 (6.30) | 470 / 1,139 | **4/4 PASS** |
+| `sgl07` | `sgl05` + **Triton draft attn** (no prefill CG) | **11.60 ms** | **354.7** / 315.9 | 224.4 / 213.5 | **276.5 / 295.7** | 521.5 (6.12) | **527** / 1,143 | **4/4 PASS** |
+| `sgl08` | `sgl07` + compact draft window 2048 (`1.29M` KV) | 11.68 ms | 327.4 / 301.1 | 226.1 / **235.5** | 241.0 / 269.2 | 517.1 (6.05) | 508 / 1,172 | **4/4 PASS** |
+| `sgl09` / `sgl10` | FA3 draft (`SM<=90`) / NVFP4 KV (`Triton fp4 key`) | FAIL | — | — | — | — | — | Unsupported on SM120 |
+| `sgl11` | SGLang Native Qwen4 MTP (`NEXTN k=3`) | 10.96 ms | 290.0 / 244.8 | 212.5 / 197.6 | 227.6 / 270.1 | 331.7 (3.70) | 492 / **1,358** | **4/4 PASS** |
+| **`sgl12` (LIVE)** | **`sgl07` + Prefill CG ON + `mem=0.88` (`1.22M` BF16 KV)** | **11.73 ms** | **322.7 / 316.3** | 213.2 / **231.3** | 240.1 / 253.0 | **`557.4` (`AL=6.62`)** | 503 / 1,230 | **4/4 PASS** |
+
+### 7.3 Real-World Workloads & 91K Long-Context Radix Prefix Cache Verification (`sgl12` LIVE)
+
+- **GSM8K multi-step algebra (`710` output tokens, natural EOS)**: **`519.5 tok/s`**, TTFT `31.8 ms`
+- **Python iterative quicksort + lazy segment tree (`1,536` tokens)**: **`333.1 tok/s`**, TTFT `40.6 ms`
+- **Chinese async token-bucket + pytest (`1,536` tokens)**: **`270.0 tok/s`**, TTFT `30.5 ms`
+- **91K-token multi-turn `dsh` simulation (Radix Prefix Cache ON)**:
+  - Turn 1 (`91,058` tokens cold): TTFT `11.50 s`, exact needle recall `AURORA-9918-BLACKWELL`, decode **`327.5 tok/s`**
+  - Turn 2 (`91,113` tokens Radix HIT): TTFT **`399.1 ms` (`28.8×` faster)**, decode **`359.1 tok/s`** at 91K context!
+
+---
+
+## 8. Production Service Deployment & Verification
+
+The **strictly lossless `500+ tok/s` champion configuration (`sgl12`)** ([`configs/start_sglang_dflash2_lossless.sh`](../configs/start_sglang_dflash2_lossless.sh)) is deployed live on `pro6000` listening on `0.0.0.0:8000` (`--served-model-name qwen4-35b-a3b-fp8-abliterated`, full compatibility with `dsh`, `keepalive_pro6000.py`, and `tunnel_pro6000.py`). All DFlash2 models, SM120-tuned Triton 3.8.0 MoE configs, compiled FlashInfer SM120 cache (`62 MB`), and launcher script are persistently backed up to Google Drive (`/content/drive/MyDrive/qwen4_dflash2_models/`). Previous vLLM configs remain preserved at `/content/start_vllm.sh` (`exp10b`) and `/content/start_vllm.sh.orig`.
+
+Post-deployment verification:
+- Local tunnel `http://127.0.0.1:8000/health`: **HTTP 200**; `/v1/models`: `qwen4-35b-a3b-fp8-abliterated`.
+- Local tunnel `qwen4` structured tool call (`get_weather({"city": "北京"})`) + `qwen4` reasoning parser: **PASS (`793 ms`)**.
+- End-to-end quality suite (`sgl12_champion_prod_lossless.json`): **4/4 passed** (exact arithmetic `4260` with `qwen4` reasoning, Python prime, 11.6K NIAH `COBALT-7394-QUARTZ`, `qwen4` tool call) + **91K NIAH `AURORA-9918-BLACKWELL` PASS**.

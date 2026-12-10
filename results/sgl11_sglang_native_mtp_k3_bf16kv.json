@@ -1,0 +1,217 @@
+{
+  "tag": "sgl11_sglang_native_mtp_k3_bf16kv",
+  "timestamp": "2026-12-10 12:54:15 UTC",
+  "runs": {
+    "C1_temp0": {
+      "per_req_decode_tps_avg": 243.55,
+      "per_req_decode_tps_max": 290.01,
+      "ttft_ms_avg": 86.72,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 91.22,
+          "wall_s": 2.331,
+          "decode_tps": 228.12,
+          "tpot_ms": 4.384,
+          "reasoning_len": 1937,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 81.72,
+          "wall_s": 2.486,
+          "decode_tps": 212.51,
+          "tpot_ms": 4.706,
+          "reasoning_len": 2140,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 87.21,
+          "wall_s": 1.849,
+          "decode_tps": 290.01,
+          "tpot_ms": 3.448,
+          "reasoning_len": 1428,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ],
+      "sglang_metrics": {}
+    },
+    "C1_temp1": {
+      "per_req_decode_tps_avg": 206.33,
+      "per_req_decode_tps_max": 244.75,
+      "ttft_ms_avg": 104.34,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 141.21,
+          "wall_s": 3.034,
+          "decode_tps": 176.67,
+          "tpot_ms": 5.66,
+          "reasoning_len": 2326,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 86.23,
+          "wall_s": 2.673,
+          "decode_tps": 197.57,
+          "tpot_ms": 5.062,
+          "reasoning_len": 2286,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 85.59,
+          "wall_s": 2.173,
+          "decode_tps": 244.75,
+          "tpot_ms": 4.086,
+          "reasoning_len": 1647,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ]
+    },
+    "C1_code1024": {
+      "per_req_decode_tps_avg": 248.88,
+      "per_req_decode_tps_max": 270.14,
+      "per_prompt": [
+        {
+          "prompt_tokens": 69,
+          "completion_tokens": 1024,
+          "ttft_ms": 84.52,
+          "wall_s": 4.579,
+          "decode_tps": 227.63,
+          "tpot_ms": 4.393,
+          "reasoning_len": 3802,
+          "content_len": 0,
+          "name": "cuda_kernel"
+        },
+        {
+          "prompt_tokens": 60,
+          "completion_tokens": 1024,
+          "ttft_ms": 84.41,
+          "wall_s": 3.871,
+          "decode_tps": 270.14,
+          "tpot_ms": 3.702,
+          "reasoning_len": 3047,
+          "content_len": 730,
+          "name": "json_refactor"
+        }
+      ]
+    },
+    "prefill_prefix": {
+      "cold_prompt_tokens": 8597,
+      "cold_ttft_ms": 451.14,
+      "cold_prefill_tps": 19056.2,
+      "cold_decode_tps": 258.74,
+      "prefix_hit_prompt_tokens": 8598,
+      "prefix_hit_ttft_ms": 399.35,
+      "prefix_hit_decode_tps": 231.08
+    },
+    "C4": {
+      "concurrency": 4,
+      "num_ok": 4,
+      "num_err": 0,
+      "wall_s": 4.165,
+      "agg_output_tps": 491.71,
+      "per_req_tps_avg": 162.51,
+      "ttft_ms_avg": 503.25,
+      "ttft_ms_p95": 621.49
+    },
+    "C16": {
+      "concurrency": 16,
+      "num_ok": 16,
+      "num_err": 0,
+      "wall_s": 6.03,
+      "agg_output_tps": 1358.48,
+      "per_req_tps_avg": 103.64,
+      "ttft_ms_avg": 389.18,
+      "ttft_ms_p95": 566.87
+    }
+  },
+  "quality": {
+    "tests": [
+      {
+        "name": "math_exact_4260",
+        "passed": true,
+        "has_reasoning": true,
+        "content": "**4260**\n\n- 137 \u00d7 29 = 3973\n- 482 \u2212 195 = 287\n- 3973 + 287 = **4260**"
+      },
+      {
+        "name": "python_and_10th_prime_29",
+        "passed": true,
+        "content": "## The function\n\n```python\ndef is_prime(n):\n    \"\"\"Return True if n is a prime number, False otherwise.\"\"\"\n    if n < 2:\n        return False\n    if n < 4:              # 2 and 3 are prime\n        ret"
+      },
+      {
+        "name": "niah_11k_recall",
+        "passed": true,
+        "prompt_tokens": 12063,
+        "content": "COBALT-7394-QUARTZ"
+      },
+      {
+        "name": "tool_call_qwen4",
+        "passed": true,
+        "tool_calls": [
+          {
+            "id": "call_426bb04382bd4f9e8ceb4259",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_gpu_temp",
+              "arguments": "{\"gpu_id\": 0}"
+            }
+          }
+        ]
+      }
+    ],
+    "summary": "4/4 passed"
+  },
+  "log_spec": {
+    "log_accept_lengths_tail": [],
+    "log_accept_length_avg": null
+  },
+  "status": "OK",
+  "boot_s": 55.0,
+  "desc": "SGLang Native Qwen4 MTP (NEXTN k=3) + SM120-Triton MoE + BF16 KV + FP32 SSM",
+  "extra_args": [
+    "--kv-cache-dtype",
+    "bf16",
+    "--mem-fraction-static",
+    "0.88",
+    "--mamba-backend",
+    "flashinfer",
+    "--speculative-algorithm",
+    "NEXTN",
+    "--speculative-num-steps",
+    "3",
+    "--speculative-eagle-topk",
+    "1",
+    "--speculative-num-draft-tokens",
+    "4",
+    "--disable-prefill-cuda-graph"
+  ],
+  "log_stats": {
+    "c1_step_ms_median": 10.96,
+    "c1_step_ms_min": 10.727,
+    "c1_log_peak_tps": 331.67,
+    "c1_log_al_max": 3.7,
+    "c1_log_al_avg": 2.609,
+    "num_c1_samples": 58,
+    "kv_lines": [
+      "[2026-12-10 12:53:51 PID121280] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1323456, K size: 12.62 GB, V size: 12.62 GB",
+      "[2026-12-10 12:53:51 PID121280] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1323456, K size: 1.26 GB, V size: 1.26 GB"
+    ]
+  }
+}

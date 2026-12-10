@@ -1,0 +1,361 @@
+{
+  "span_ms": 1040.54,
+  "busy_ms": 909.01,
+  "busy_pct": 87.36,
+  "n_steps": 84.0,
+  "wall_ms_per_step": 12.387,
+  "busy_ms_per_step": 10.822,
+  "idle_ms_per_step": 1.566,
+  "top_kernels": [
+    {
+      "name": "Kernel2",
+      "count": 11424,
+      "ms": 279.463,
+      "ms_per_step": 3.3269,
+      "avg_us": 24.46
+    },
+    {
+      "name": "fused_moe_kernel",
+      "count": 6720,
+      "ms": 234.092,
+      "ms_per_step": 2.7868,
+      "avg_us": 34.84
+    },
+    {
+      "name": "_gemv_kernel",
+      "count": 9408,
+      "ms": 117.361,
+      "ms_per_step": 1.3972,
+      "avg_us": 12.47
+    },
+    {
+      "name": "act_and_mul_kernel",
+      "count": 7140,
+      "ms": 102.328,
+      "ms_per_step": 1.2182,
+      "avg_us": 14.33
+    },
+    {
+      "name": "_hc_mix_persistent_kernel",
+      "count": 6804,
+      "ms": 82.101,
+      "ms_per_step": 0.9774,
+      "avg_us": 12.07
+    },
+    {
+      "name": "fused_sigmoid_gating_delta_rule_update_kernel",
+      "count": 2520,
+      "ms": 72.641,
+      "ms_per_step": 0.8648,
+      "avg_us": 28.83
+    },
+    {
+      "name": "_layer_norm_fwd_1pass_kernel",
+      "count": 2520,
+      "ms": 68.934,
+      "ms_per_step": 0.8206,
+      "avg_us": 27.35
+    },
+    {
+      "name": "hc_combine_kernel",
+      "count": 6720,
+      "ms": 31.396,
+      "ms_per_step": 0.3738,
+      "avg_us": 4.67
+    },
+    {
+      "name": "splitKreduce_kernel",
+      "count": 8568,
+      "ms": 15.683,
+      "ms_per_step": 0.1867,
+      "avg_us": 1.83
+    },
+    {
+      "name": "kernel_mha",
+      "count": 840,
+      "ms": 15.01,
+      "ms_per_step": 0.1787,
+      "avg_us": 17.87
+    },
+    {
+      "name": "_fused_sigmoid_mul_kernel",
+      "count": 840,
+      "ms": 14.635,
+      "ms_per_step": 0.1742,
+      "avg_us": 17.42
+    },
+    {
+      "name": "_moe_sum_reduce_kernel",
+      "count": 3360,
+      "ms": 11.905,
+      "ms_per_step": 0.1417,
+      "avg_us": 3.54
+    },
+    {
+      "name": "grouped_gemma_rmsnorm_kernel",
+      "count": 7056,
+      "ms": 11.817,
+      "ms_per_step": 0.1407,
+      "avg_us": 1.67
+    },
+    {
+      "name": "_compact_kv",
+      "count": 840,
+      "ms": 9.912,
+      "ms_per_step": 0.118,
+      "avg_us": 11.8
+    },
+    {
+      "name": "per_token_group_quant_flat_kernel",
+      "count": 6720,
+      "ms": 9.511,
+      "ms_per_step": 0.1132,
+      "avg_us": 1.42
+    },
+    {
+      "name": "_causal_conv1d_update_kernel",
+      "count": 2520,
+      "ms": 8.234,
+      "ms_per_step": 0.098,
+      "avg_us": 3.27
+    },
+    {
+      "name": "moe_align_single_cta_kernel",
+      "count": 3360,
+      "ms": 7.356,
+      "ms_per_step": 0.0876,
+      "avg_us": 2.19
+    },
+    {
+      "name": "route_warp_kernel",
+      "count": 3360,
+      "ms": 6.466,
+      "ms_per_step": 0.077,
+      "avg_us": 1.92
+    },
+    {
+      "name": "_fused_gate_sigmoid_mul_add_kernel",
+      "count": 3360,
+      "ms": 6.131,
+      "ms_per_step": 0.073,
+      "avg_us": 1.82
+    },
+    {
+      "name": "_recon_kernel",
+      "count": 168,
+      "ms": 5.96,
+      "ms_per_step": 0.071,
+      "avg_us": 35.48
+    },
+    {
+      "name": "vectorized_elementwise_kernel",
+      "count": 5377,
+      "ms": 5.903,
+      "ms_per_step": 0.0703,
+      "avg_us": 1.1
+    },
+    {
+      "name": "fused_qkvzba_split_reshape_cat_contiguous_kernel",
+      "count": 2520,
+      "ms": 4.599,
+      "ms_per_step": 0.0547,
+      "avg_us": 1.82
+    },
+    {
+      "name": "BatchPrefillWithPagedKVCacheKernel",
+      "count": 420,
+      "ms": 3.979,
+      "ms_per_step": 0.0474,
+      "avg_us": 9.47
+    },
+    {
+      "name": "qsa_index_k_compress_kernel",
+      "count": 840,
+      "ms": 3.314,
+      "ms_per_step": 0.0395,
+      "avg_us": 3.95
+    },
+    {
+      "name": "qsa_index_q_prep_kernel",
+      "count": 840,
+      "ms": 3.31,
+      "ms_per_step": 0.0394,
+      "avg_us": 3.94
+    },
+    {
+      "name": "_dflash_grouped_conv_kernel",
+      "count": 1680,
+      "ms": 2.283,
+      "ms_per_step": 0.0272,
+      "avg_us": 1.36
+    },
+    {
+      "name": "unrolled_elementwise_kernel",
+      "count": 1767,
+      "ms": 2.16,
+      "ms_per_step": 0.0257,
+      "avg_us": 1.22
+    },
+    {
+      "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+      "count": 840,
+      "ms": 2.114,
+      "ms_per_step": 0.0252,
+      "avg_us": 2.52
+    },
+    {
+      "name": "kernel_cutlass_kernel_flashinfernormkernelsfused_add_rmsnormFusedAddRMSNormKernel_object_at__tensorptrbf16gmemalign128oi64204820481_tensorptrbf16gmemalign128oi64204820481_tensorptrbf16gme_0",
+      "count": 840,
+      "ms": 1.974,
+      "ms_per_step": 0.0235,
+      "avg_us": 2.35
+    },
+    {
+      "name": "RadixTopKKernel_Unified",
+      "count": 84,
+      "ms": 1.97,
+      "ms_per_step": 0.0234,
+      "avg_us": 23.45
+    },
+    {
+      "name": "kernel_kernel",
+      "count": 840,
+      "ms": 1.588,
+      "ms_per_step": 0.0189,
+      "avg_us": 1.89
+    },
+    {
+      "name": "index_elementwise_kernel",
+      "count": 754,
+      "ms": 1.582,
+      "ms_per_step": 0.0188,
+      "avg_us": 2.1
+    },
+    {
+      "name": "store_kvcache_kernel",
+      "count": 1260,
+      "ms": 1.574,
+      "ms_per_step": 0.0187,
+      "avg_us": 1.25
+    },
+    {
+      "name": "_expand_qsa_block_indices_kernel",
+      "count": 840,
+      "ms": 1.497,
+      "ms_per_step": 0.0178,
+      "avg_us": 1.78
+    },
+    {
+      "name": "indexSelectSmallIndex",
+      "count": 420,
+      "ms": 1.363,
+      "ms_per_step": 0.0162,
+      "avg_us": 3.25
+    },
+    {
+      "name": "fast_topk_kernel",
+      "count": 840,
+      "ms": 1.01,
+      "ms_per_step": 0.012,
+      "avg_us": 1.2
+    },
+    {
+      "name": "reduce_kernel",
+      "count": 252,
+      "ms": 1.004,
+      "ms_per_step": 0.0119,
+      "avg_us": 3.98
+    },
+    {
+      "name": "_topk_valid_counts",
+      "count": 840,
+      "ms": 0.959,
+      "ms_per_step": 0.0114,
+      "avg_us": 1.14
+    },
+    {
+      "name": "_fused_conv_window_scatter_multi_kernel",
+      "count": 84,
+      "ms": 0.934,
+      "ms_per_step": 0.0111,
+      "avg_us": 11.12
+    },
+    {
+      "name": "PersistentVariableLengthMergeStatesKernel",
+      "count": 420,
+      "ms": 0.833,
+      "ms_per_step": 0.0099,
+      "avg_us": 1.98
+    },
+    {
+      "name": "elementwise_kernel",
+      "count": 421,
+      "ms": 0.749,
+      "ms_per_step": 0.0089,
+      "avg_us": 1.78
+    },
+    {
+      "name": "_table_qk_norm_rope_kernel",
+      "count": 420,
+      "ms": 0.695,
+      "ms_per_step": 0.0083,
+      "avg_us": 1.65
+    },
+    {
+      "name": "CatArrayBatchedCopy_vectorized",
+      "count": 252,
+      "ms": 0.572,
+      "ms_per_step": 0.0068,
+      "avg_us": 2.27
+    },
+    {
+      "name": "_gather_ple_embedding_from_pinned_kernel",
+      "count": 84,
+      "ms": 0.502,
+      "ms_per_step": 0.006,
+      "avg_us": 5.98
+    },
+    {
+      "name": "elementwise_kernel_with_index",
+      "count": 588,
+      "ms": 0.48,
+      "ms_per_step": 0.0057,
+      "avg_us": 0.82
+    },
+    {
+      "name": "set_kv_buffer_prefix_valid_tiled",
+      "count": 420,
+      "ms": 0.471,
+      "ms_per_step": 0.0056,
+      "avg_us": 1.12
+    },
+    {
+      "name": "_fused_mamba_state_scatter_with_mask_kernel",
+      "count": 336,
+      "ms": 0.423,
+      "ms_per_step": 0.005,
+      "avg_us": 1.26
+    },
+    {
+      "name": "kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign128oi64204820481_tensorptrbf16gmemalign16o20481_tensorptrbf16gmemalign128oi64204820481___T_0",
+      "count": 168,
+      "ms": 0.412,
+      "ms_per_step": 0.0049,
+      "avg_us": 2.45
+    },
+    {
+      "name": "_selector_walk_kernel",
+      "count": 84,
+      "ms": 0.37,
+      "ms_per_step": 0.0044,
+      "avg_us": 4.4
+    },
+    {
+      "name": "softcap_inplace_logits_kernel",
+      "count": 84,
+      "ms": 0.329,
+      "ms_per_step": 0.0039,
+      "avg_us": 3.92
+    }
+  ]
+}

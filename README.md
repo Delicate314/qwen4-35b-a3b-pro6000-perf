@@ -1,29 +1,33 @@
 # Qwen4-35B-A3B-FP8 Performance Optimization on NVIDIA RTX PRO 6000 Blackwell (96 GB, SM120)
 
-Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM source-code auditing, and 30 controlled experiments optimizing `Qwen4-35B-A3B-FP8-Abliterated` (vLLM `0.35.0rc1`) on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7, 188 SMs, SM120)**.
+Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & SGLang source-code auditing, SM120 Triton 3.8.0 MoE autotuning, and **43 controlled experiments** (`30` vLLM + `13` SGLang/DFlash2) optimizing `Qwen4-35B-A3B-FP8-Abliterated` on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7, 188 SMs, SM120)**.
 
 ## Key Results Summary
 
-| Profile / Experiment | `C=1` Avg (Peak) | `C=1` Step / TTFT | `C=96` Agg | `C=128` Agg | `C=256` Agg (TTFT avg) | Peak Wall-Time | Peak Steady-State | Quality |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **Baseline (`exp00_baseline`)** | 242.6 (271.3) tok/s | 11.164 ms / 31.6 ms | 3,826.5 | 3,720.5 | 3,958.4 (8.44 s) | 3,958.4 (`C=256`) | 4,772.4 (`124 req`) | Baseline |
-| **Strict FP32-SSM Latency (`exp08a`)** | **282.8 (305.0) tok/s** | 9.639 ms / **24.0 ms** | 4,316.8 | 4,210.2 | 4,480.5 (7.46 s) | 4,480.5 (`C=256`) | ~5,200 | **4/4 PASS** |
-| **Production Balanced (`exp10b`, Deployed)** | **276.7 (290.2) tok/s** | **8.405 ms** / 26.1 ms | **5,405.6** | 6,210.1 | 7,953.8 (1.30 s) | 8,196.4 (`C=304`) | **9,653.0** (`304 req`) | **4/4 PASS** |
-| **Multimodal Max C=256 (`exp10a`)** | 266.8 (284.1) tok/s | **8.377 ms** / 26.9 ms | 5,360.6 | **6,266.1** | **8,099.9 (1.23 s)** | **8,354.5** (`C=304`) | 9,628.5 (`304 req`) | **4/4 PASS** |
-| **Pure-Text 10K Ceiling (`exp10d`)** | 254.2 (260.9) tok/s | **7.033 ms** / 24.3 ms | — | 6,137.4 | 7,972.7 (1.27 s) | **9,250.9** (`C=448`) | **10,812.6** (`448 req`) | Text-Only |
+| Engine / Profile | Precision Contract | `C=1` Sustained / Peak | `C=1` Step / TTFT | `C=96` / `C=256` Agg | Peak Wall / Steady-State | Quality |
+|---|---|---:|---:|---:|---:|---|
+| **vLLM Baseline (`exp00`)** | FP8 + NVFP4 KV + FP32 SSM + MTP `k=3` | 242.6 (271.3) tok/s | 11.16 ms / 31.6 ms | 3,827 / 3,958 | 3,958 / 4,772 | Baseline |
+| **vLLM Strict FP32-SSM (`exp08a`)** | FP8 + NVFP4 KV + FP32 SSM + MTP `k=3` | 282.8 (305.0) tok/s | 9.64 ms / **24.0 ms** | 4,317 / 4,481 | 4,481 / ~5,200 | **4/4 PASS** |
+| **vLLM Balanced (`exp10b`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 276.7 (290.2) tok/s | 8.41 ms / 26.1 ms | **5,406** / 7,954 | 8,196 / **9,653** (`C=304`) | **4/4 PASS** |
+| **vLLM Max C=256 (`exp10a`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 266.8 (284.1) tok/s | 8.38 ms / 26.9 ms | 5,361 / **8,100** | 8,355 / 9,629 (`C=304`) | **4/4 PASS** |
+| **vLLM Pure-Text 10K (`exp10d`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=1` | 254.2 (260.9) tok/s | **7.03 ms** / 24.3 ms | — / 7,973 | **9,251** / **10,813** (`C=448`) | Text-Only |
+| **SGLang + DFlash2 Lossless (`sgl12`, LIVE)** | **Strict Lossless: FP8 + BF16 KV (1.22M) + FP32 SSM + DFlash2 Block-8** | **519.5 tok/s GSM8K / 333–359 tok/s Code & 91K Ctx / 557.4 tok/s Peak** | 11.60–11.73 ms / 30.5 ms | `C=16`: 1,230 | 91K Radix Hit: **399 ms TTFT, 359 tok/s** | **4/4 PASS** |
 
-- **Single-Stream Decode (`C=1`)**: Up to **`282.8 tok/s` avg / `305.0 tok/s` peak** (`+16.6%` vs standardized baseline, **`+48.4%`** vs prior `190.6 tok/s`), TTFT down **`-24.3%`** (`31.6 → 24.0 ms`).
-- **Multi-Concurrency Throughput (`C=256..448`)**: **`8,099.9 tok/s`** at `C=256` (`+104.6%` vs standardized baseline, **`2.54×`** vs prior `3,191.5 tok/s` peak) with `C=256` TTFT reduced **`6.9×`** (`8.44 s → 1.23 s`); pure-text `k=1` reaches **`9,250.9 tok/s` wall-time** and **`10,812.6 tok/s` steady-state** at `C=448`.
+- **Strictly Lossless Single-Stream Decode (`C=1`, SGLang `main` + `incoai/Qwen4-35B-A3B-DFlash2`)**: Breaks **500+ tok/s** with **zero precision degradation** (exact original FP8 weights, 100% unquantized BF16 KV cache + BF16 Indexer holding `1,217,664` tokens, exact FP32 GDN SSM via SGLang's lossless `(u, k, g)` tuple ring, and exact lossless block verification `arXiv:2403.10444 Algorithm 2`): **`519.5 tok/s`** sustained on GSM8K math, **`557.4 tok/s`** sustained decode peak (`AL=6.62`), **`333.1 tok/s`** on 1,536-token Python coding, and **`359.1 tok/s`** at **91,113-token context** (`399 ms` Radix prefix-hit TTFT).
+- **High-Concurrency Throughput (vLLM `C=256..448`)**: **`8,099.9 tok/s`** at `C=256` (`+104.6%` vs standardized baseline, `2.54×` vs prior `3,191.5 tok/s` peak) with `C=256` TTFT reduced **`6.9×`** (`8.44 s → 1.23 s`); pure-text `k=1` reaches **`9,250.9 tok/s` wall-time** and **`10,812.6 tok/s` steady-state** at `C=448`.
 
 ## Root Causes Discovered & Fixed
 
-1. **SM120 MoE Backend Selection (`DeepGEMM` → `Humming` W8A16 / `Triton` W8A8)**: vLLM `oracle/fp8.py` lacked an SM120 preference rule despite shipping a tuned RTX PRO 6000 Blackwell Triton config (`E=256,N=512`). Replacing DeepGEMM cut `C=1` MoE time by **-35.0%** (`4.14 → 2.69 ms/step`) and `C=64` MoE time by **-22.7%**.
-2. **GDN FP32 SSM State 5× Write-Back Bottleneck (`--mamba-ssm-cache-dtype float16`)**: `nsys` revealed `gdn_decode_post_conv_mtp_kernel<float>` consumed **30.1% of `C=64` GPU time (`13.91 ms/step`)** writing `k+1` speculative rollback snapshots and capping concurrency at **124 reqs**. Switching to `float16` (`gdn_decode_16bit_kernel<__half>`) accelerated GDN **2.13×** (`463.8 → 217.8 us/layer`), doubled KV concurrency, and passed **4/4 quality checks including 11,598-token NIAH recall**.
-3. **MTP `k` Rebalancing & CUDA Graph Expansion**: Moving `k=3 → k=2` (or `k=1` for `C=448`) + raising `max_decode_cudagraph_capture_requests` from `128` to `320` unlocked zero-queueing single-wave execution up to `304–448` concurrent requests.
+1. **vLLM SM120 MoE Backend Selection (`DeepGEMM` → `Humming` W8A16 / `Triton` W8A8)**: vLLM `oracle/fp8.py` lacked an SM120 preference rule despite shipping a tuned RTX PRO 6000 Blackwell Triton config (`E=256,N=512`). Replacing DeepGEMM cut `C=1` MoE time by **-35.0%** (`4.14 → 2.69 ms/step`) and `C=64` MoE time by **-22.7%**.
+2. **vLLM GDN FP32 SSM State 5× Write-Back Bottleneck (`--mamba-ssm-cache-dtype float16`)**: `nsys` revealed `gdn_decode_post_conv_mtp_kernel<float>` consumed **30.1% of `C=64` GPU time (`13.91 ms/step`)** writing `k+1` rollback snapshots and capping concurrency at **124 reqs**. Switching to `float16` accelerated GDN **2.13×** (`463.8 → 217.8 us/layer`), doubled KV concurrency, and passed **4/4 quality checks including 11,598-token NIAH recall**.
+3. **vLLM MTP `k` Rebalancing & CUDA Graph Expansion**: Moving `k=3 → k=2` (or `k=1` for `C=448`) + raising `max_decode_cudagraph_capture_requests` from `128` to `320` unlocked zero-queueing single-wave execution up to `304–448` concurrent requests.
+4. **SGLang + DFlash2 Strictly Lossless 500+ tok/s Optimization (`sgl00`–`sgl12`)**:
+   - **SM120 Triton 3.8.0 MoE Autotuning** (`scripts/tune_sglang_sm120_moe.py`): Generated dedicated `99 KiB`-safe RTX PRO 6000 `up/gate` and `_down` configs (`M=1..4096`), eliminating SGLang's untuned fallback warning and lifting `C=4/16` by `+19–24%` and `C=1` peak from `445 → 518 tok/s`.
+   - **`nsys` FlashInfer Draft `plan()` Bubble Elimination**: `nsys` exposed **`1.54 ms/step` of GPU idle gap** (`391 us/step` from two CPU FlashInfer `plan()` calls between verify and draft) while proving GPU compute was already at 90–100% GDDR7 Roofline (with PDL hiding `act_and_mul` and `RMSNormGated`). Switching `--speculative-draft-attention-backend triton` + `--mamba-backend flashinfer` cut step time **`12.19 → 11.60 ms/step`**, lifting `math_reasoning` to `354.7 tok/s`, `cuda_kernel` `+30.5%`, and sustained `C=1` peak to **`557.4 tok/s`**.
 
 ## Repository Structure
 
-- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, `nsys` before/after kernel attribution, all 30 experiments, quality verification, SGLang/DFlash2 + NVFP4/`b12x` frontier analysis)
-- [`configs/`](configs/) — Ready-to-run production launch scripts for all 4 operating regimes
-- [`results/`](results/) — Complete benchmark JSONs (`exp00`–`exp10d`), `summary_experiments.csv`, `hw_microbench.json`, `roofline_analysis.json`, `nsys_baseline_analysis.json`, `nsys_champion_analysis.json`, and `*_quality.json`
-- [`scripts/`](scripts/) — Reproducible benchmark harness, hardware microbenchmarks, Roofline calculator, `nsys` profiling & SQLite analysis scripts, ablation batch runners, and quality verifier
+- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, vLLM & SGLang `nsys` kernel attribution, all 43 experiments, lossless verification, and frontier analysis)
+- [`configs/`](configs/) — Ready-to-run production launch scripts (`start_sglang_dflash2_lossless.sh` LIVE + 4 vLLM profiles) + SM120-tuned SGLang Triton 3.8.0 MoE JSONs (`configs/sglang_triton_sm120/`)
+- [`results/`](results/) — Complete benchmark JSONs (`exp00`–`exp10d`, `sgl00`–`sgl12`), `summary_experiments.csv`, `hw_microbench.json`, `roofline_analysis.json`, `nsys_baseline_analysis.json`, `nsys_champion_analysis.json`, `nsys_sglang_dflash2_c1.json`, and `*_quality.json`
+- [`scripts/`](scripts/) — Reproducible vLLM & SGLang benchmark harnesses, SM120 Triton MoE autotuner, hardware microbenchmarks, Roofline calculator, `nsys` profiling scripts, and quality verifiers

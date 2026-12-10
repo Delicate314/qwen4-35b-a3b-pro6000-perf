@@ -1,0 +1,211 @@
+{
+  "tag": "sgl03_dflash2_incoai_deepgemm_bf16kv",
+  "timestamp": "2026-12-10 12:35:52 UTC",
+  "runs": {
+    "C1_temp0": {
+      "per_req_decode_tps_avg": 226.05,
+      "per_req_decode_tps_max": 303.29,
+      "ttft_ms_avg": 40.0,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 41.95,
+          "wall_s": 3.107,
+          "decode_tps": 166.69,
+          "tpot_ms": 5.999,
+          "reasoning_len": 2154,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 35.24,
+          "wall_s": 2.49,
+          "decode_tps": 208.16,
+          "tpot_ms": 4.804,
+          "reasoning_len": 2208,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 42.81,
+          "wall_s": 1.728,
+          "decode_tps": 303.29,
+          "tpot_ms": 3.297,
+          "reasoning_len": 1314,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ],
+      "sglang_metrics": {}
+    },
+    "C1_temp1": {
+      "per_req_decode_tps_avg": 217.69,
+      "per_req_decode_tps_max": 260.63,
+      "ttft_ms_avg": 76.32,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 151.8,
+          "wall_s": 2.883,
+          "decode_tps": 187.09,
+          "tpot_ms": 5.345,
+          "reasoning_len": 2056,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 42.57,
+          "wall_s": 2.531,
+          "decode_tps": 205.36,
+          "tpot_ms": 4.869,
+          "reasoning_len": 2277,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 34.59,
+          "wall_s": 1.995,
+          "decode_tps": 260.63,
+          "tpot_ms": 3.837,
+          "reasoning_len": 1507,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ]
+    },
+    "C1_code1024": {
+      "per_req_decode_tps_avg": 229.18,
+      "per_req_decode_tps_max": 248.85,
+      "per_prompt": [
+        {
+          "prompt_tokens": 69,
+          "completion_tokens": 1024,
+          "ttft_ms": 33.47,
+          "wall_s": 4.916,
+          "decode_tps": 209.51,
+          "tpot_ms": 4.773,
+          "reasoning_len": 3623,
+          "content_len": 0,
+          "name": "cuda_kernel"
+        },
+        {
+          "prompt_tokens": 60,
+          "completion_tokens": 1024,
+          "ttft_ms": 39.92,
+          "wall_s": 4.151,
+          "decode_tps": 248.85,
+          "tpot_ms": 4.019,
+          "reasoning_len": 2105,
+          "content_len": 1853,
+          "name": "json_refactor"
+        }
+      ]
+    },
+    "prefill_prefix": {
+      "cold_prompt_tokens": 8597,
+      "cold_ttft_ms": 412.15,
+      "cold_prefill_tps": 20858.9,
+      "cold_decode_tps": 190.22,
+      "prefix_hit_prompt_tokens": 8598,
+      "prefix_hit_ttft_ms": 376.38,
+      "prefix_hit_decode_tps": 198.82
+    },
+    "C4": {
+      "concurrency": 4,
+      "num_ok": 4,
+      "num_err": 0,
+      "wall_s": 4.494,
+      "agg_output_tps": 455.75,
+      "per_req_tps_avg": 143.89,
+      "ttft_ms_avg": 71.18,
+      "ttft_ms_p95": 74.67
+    },
+    "C16": {
+      "concurrency": 16,
+      "num_ok": 16,
+      "num_err": 0,
+      "wall_s": 7.029,
+      "agg_output_tps": 1165.41,
+      "per_req_tps_avg": 90.79,
+      "ttft_ms_avg": 110.33,
+      "ttft_ms_p95": 113.47
+    }
+  },
+  "quality": {
+    "tests": [
+      {
+        "name": "math_exact_4260",
+        "passed": true,
+        "has_reasoning": true,
+        "content": "**4260**\n\n- 137 \u00d7 29 = 3973\n- 482 \u2212 195 = 287\n- 3973 + 287 = **4260**"
+      },
+      {
+        "name": "python_and_10th_prime_29",
+        "passed": true,
+        "content": "## The function\n\n```python\ndef is_prime(n):\n    \"\"\"Return True if n is a prime number, False otherwise.\"\"\"\n    if n < 2:\n        return False\n    if n < 4:                 # 2 and 3 are prime\n        "
+      },
+      {
+        "name": "niah_11k_recall",
+        "passed": true,
+        "prompt_tokens": 12063,
+        "content": "COBALT-7394-QUARTZ"
+      },
+      {
+        "name": "tool_call_qwen4",
+        "passed": true,
+        "tool_calls": [
+          {
+            "id": "call_72589c2e39984c488de6b976",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_gpu_temp",
+              "arguments": "{\"gpu_id\": 0}"
+            }
+          }
+        ]
+      }
+    ],
+    "summary": "4/4 passed"
+  },
+  "log_spec": {
+    "log_accept_lengths_tail": [],
+    "log_accept_length_avg": null
+  },
+  "status": "OK",
+  "boot_s": 73.5,
+  "desc": "DFlash2 (incoai) + DeepGEMM MoE + BF16 KV + FP32 SSM",
+  "extra_args": [
+    "--moe-runner-backend",
+    "deep_gemm",
+    "--speculative-algorithm",
+    "DFLASH",
+    "--speculative-draft-model-path",
+    "/content/models/qwen4-35b-a3b-dflash2-incoai",
+    "--speculative-dflash-block-size",
+    "8",
+    "--speculative-draft-kv-cache-dtype",
+    "bf16",
+    "--speculative-use-block-verification"
+  ],
+  "log_stats": {
+    "c1_step_ms_median": 13.055,
+    "c1_step_ms_min": 11.917,
+    "c1_log_peak_tps": 472.92,
+    "c1_log_al_max": 6.17,
+    "c1_log_al_avg": 3.076,
+    "num_c1_samples": 50,
+    "kv_cache_line": "[2026-12-10 12:35:12 PID110003] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1096576, K size: 10.46 GB, V size: 10.46 GB",
+    "default_moe_warning": false
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "tag": "sgl12_champion_prod_lossless",
+  "timestamp": "2026-12-10 12:56:48 UTC",
+  "runs": {
+    "C1_temp0": {
+      "per_req_decode_tps_avg": 251.14,
+      "per_req_decode_tps_max": 322.71,
+      "ttft_ms_avg": 38.92,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 42.16,
+          "wall_s": 2.391,
+          "decode_tps": 217.52,
+          "tpot_ms": 4.597,
+          "reasoning_len": 1833,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 33.67,
+          "wall_s": 2.431,
+          "decode_tps": 213.2,
+          "tpot_ms": 4.691,
+          "reasoning_len": 2210,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 40.94,
+          "wall_s": 1.624,
+          "decode_tps": 322.71,
+          "tpot_ms": 3.099,
+          "reasoning_len": 1452,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ],
+      "sglang_metrics": {}
+    },
+    "C1_temp1": {
+      "per_req_decode_tps_avg": 244.14,
+      "per_req_decode_tps_max": 316.33,
+      "ttft_ms_avg": 72.45,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 142.33,
+          "wall_s": 2.908,
+          "decode_tps": 184.76,
+          "tpot_ms": 5.413,
+          "reasoning_len": 2134,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 42.54,
+          "wall_s": 2.251,
+          "decode_tps": 231.33,
+          "tpot_ms": 4.323,
+          "reasoning_len": 2127,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 32.48,
+          "wall_s": 1.648,
+          "decode_tps": 316.33,
+          "tpot_ms": 3.161,
+          "reasoning_len": 1478,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ]
+    },
+    "C1_code1024": {
+      "per_req_decode_tps_avg": 246.53,
+      "per_req_decode_tps_max": 252.95,
+      "per_prompt": [
+        {
+          "prompt_tokens": 69,
+          "completion_tokens": 1024,
+          "ttft_ms": 40.66,
+          "wall_s": 4.301,
+          "decode_tps": 240.12,
+          "tpot_ms": 4.165,
+          "reasoning_len": 3538,
+          "content_len": 0,
+          "name": "cuda_kernel"
+        },
+        {
+          "prompt_tokens": 60,
+          "completion_tokens": 1024,
+          "ttft_ms": 38.97,
+          "wall_s": 4.083,
+          "decode_tps": 252.95,
+          "tpot_ms": 3.953,
+          "reasoning_len": 3754,
+          "content_len": 160,
+          "name": "json_refactor"
+        }
+      ]
+    },
+    "prefill_prefix": {
+      "cold_prompt_tokens": 8597,
+      "cold_ttft_ms": 407.24,
+      "cold_prefill_tps": 21110.4,
+      "cold_decode_tps": 199.15,
+      "prefix_hit_prompt_tokens": 8598,
+      "prefix_hit_ttft_ms": 362.16,
+      "prefix_hit_decode_tps": 225.79
+    },
+    "C4": {
+      "concurrency": 4,
+      "num_ok": 4,
+      "num_err": 0,
+      "wall_s": 4.069,
+      "agg_output_tps": 503.37,
+      "per_req_tps_avg": 163.14,
+      "ttft_ms_avg": 68.38,
+      "ttft_ms_p95": 71.29
+    },
+    "C16": {
+      "concurrency": 16,
+      "num_ok": 16,
+      "num_err": 0,
+      "wall_s": 6.66,
+      "agg_output_tps": 1230.04,
+      "per_req_tps_avg": 95.63,
+      "ttft_ms_avg": 94.34,
+      "ttft_ms_p95": 103.83
+    }
+  },
+  "quality": {
+    "tests": [
+      {
+        "name": "math_exact_4260",
+        "passed": true,
+        "has_reasoning": true,
+        "content": "**4260**\n\n- 137 × 29 = 3973\n- 482 − 195 = 287\n- 3973 + 287 = **4260**"
+      },
+      {
+        "name": "python_and_10th_prime_29",
+        "passed": true,
+        "content": "## The function\n\n```python\ndef is_prime(n):\n    \"\"\"Return True if n is prime, False otherwise.\"\"\"\n    if n < 2:\n        return False\n    if n < 4:              # 2 and 3\n        return True\n    if n %"
+      },
+      {
+        "name": "niah_11k_recall",
+        "passed": true,
+        "prompt_tokens": 12063,
+        "content": "COBALT-7394-QUARTZ"
+      },
+      {
+        "name": "tool_call_qwen4",
+        "passed": true,
+        "tool_calls": [
+          {
+            "id": "call_9057e5dc4c75425fa23b9dd7",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_gpu_temp",
+              "arguments": "{\"gpu_id\": 0}"
+            }
+          }
+        ]
+      }
+    ],
+    "summary": "4/4 passed"
+  },
+  "log_spec": {
+    "log_accept_lengths_tail": [],
+    "log_accept_length_avg": null
+  },
+  "extra_verification": {
+    "c1_step_ms_median": 11.726,
+    "c1_log_peak_tps": 557.36,
+    "c1_log_al_max": 6.62,
+    "c1_log_al_avg": 3.241,
+    "real_workloads": {
+      "gsm8k_algebra": {
+        "prompt_tokens": 82,
+        "comp_tokens": 710,
+        "ttft_ms": 31.8,
+        "decode_tps": 519.5,
+        "content_preview": "## Step 1: Find the new hourly production rate\n\nOriginal rate: **180 widgets/hour**\nIncrease: **25%**\n\n$$180 \\times 1.25"
+      },
+      "python_quicksort_dp": {
+        "prompt_tokens": 65,
+        "comp_tokens": 1536,
+        "ttft_ms": 40.6,
+        "decode_tps": 333.1,
+        "content_preview": ""
+      },
+      "chinese_code_review": {
+        "prompt_tokens": 58,
+        "comp_tokens": 1536,
+        "ttft_ms": 30.5,
+        "decode_tps": 270.0,
+        "content_preview": ""
+      }
+    },
+    "long_ctx_64k": {
+      "cold": {
+        "prompt_tokens": 91058,
+        "comp_tokens": 66,
+        "ttft_ms": 11500.1,
+        "decode_tps": 327.5,
+        "content_preview": "AURORA-9918-BLACKWELL"
+      },
+      "hit": {
+        "prompt_tokens": 91113,
+        "comp_tokens": 96,
+        "ttft_ms": 399.1,
+        "decode_tps": 359.1,
+        "content_preview": "```python\nTAG = \"AURORA-9918-BLACKWELL\"\ndef validate(tag):\n    return tag == \"AURORA-9918-BLACKWELL\"\nif validate(TAG):\n "
+      }
+    }
+  }
+}

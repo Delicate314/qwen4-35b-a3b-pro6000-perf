@@ -1,0 +1,222 @@
+{
+  "tag": "sgl07_dflash2_triton_draft_attn_bf16kv",
+  "timestamp": "2026-12-10 12:50:17 UTC",
+  "runs": {
+    "C1_temp0": {
+      "per_req_decode_tps_avg": 261.84,
+      "per_req_decode_tps_max": 354.65,
+      "ttft_ms_avg": 163.3,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 167.3,
+          "wall_s": 2.643,
+          "decode_tps": 206.44,
+          "tpot_ms": 4.844,
+          "reasoning_len": 1904,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 248.55,
+          "wall_s": 2.526,
+          "decode_tps": 224.42,
+          "tpot_ms": 4.456,
+          "reasoning_len": 2147,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 74.04,
+          "wall_s": 1.515,
+          "decode_tps": 354.65,
+          "tpot_ms": 2.82,
+          "reasoning_len": 1380,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ],
+      "sglang_metrics": {}
+    },
+    "C1_temp1": {
+      "per_req_decode_tps_avg": 253.08,
+      "per_req_decode_tps_max": 315.92,
+      "ttft_ms_avg": 119.02,
+      "per_prompt": [
+        {
+          "prompt_tokens": 64,
+          "completion_tokens": 512,
+          "ttft_ms": 197.44,
+          "wall_s": 2.421,
+          "decode_tps": 229.83,
+          "tpot_ms": 4.351,
+          "reasoning_len": 2041,
+          "content_len": 0,
+          "name": "tech_essay"
+        },
+        {
+          "prompt_tokens": 65,
+          "completion_tokens": 512,
+          "ttft_ms": 85.27,
+          "wall_s": 2.479,
+          "decode_tps": 213.48,
+          "tpot_ms": 4.684,
+          "reasoning_len": 2218,
+          "content_len": 0,
+          "name": "python_code"
+        },
+        {
+          "prompt_tokens": 75,
+          "completion_tokens": 512,
+          "ttft_ms": 74.34,
+          "wall_s": 1.692,
+          "decode_tps": 315.92,
+          "tpot_ms": 3.165,
+          "reasoning_len": 1381,
+          "content_len": 0,
+          "name": "math_reasoning"
+        }
+      ]
+    },
+    "C1_code1024": {
+      "per_req_decode_tps_avg": 286.08,
+      "per_req_decode_tps_max": 295.67,
+      "per_prompt": [
+        {
+          "prompt_tokens": 69,
+          "completion_tokens": 1024,
+          "ttft_ms": 84.29,
+          "wall_s": 3.784,
+          "decode_tps": 276.48,
+          "tpot_ms": 3.617,
+          "reasoning_len": 3290,
+          "content_len": 0,
+          "name": "cuda_kernel"
+        },
+        {
+          "prompt_tokens": 60,
+          "completion_tokens": 1024,
+          "ttft_ms": 80.73,
+          "wall_s": 3.541,
+          "decode_tps": 295.67,
+          "tpot_ms": 3.382,
+          "reasoning_len": 2109,
+          "content_len": 1818,
+          "name": "json_refactor"
+        }
+      ]
+    },
+    "prefill_prefix": {
+      "cold_prompt_tokens": 8597,
+      "cold_ttft_ms": 778.1,
+      "cold_prefill_tps": 11048.7,
+      "cold_decode_tps": 189.15,
+      "prefix_hit_prompt_tokens": 8598,
+      "prefix_hit_ttft_ms": 399.05,
+      "prefix_hit_decode_tps": 242.2
+    },
+    "C4": {
+      "concurrency": 4,
+      "num_ok": 4,
+      "num_err": 0,
+      "wall_s": 3.885,
+      "agg_output_tps": 527.21,
+      "per_req_tps_avg": 164.02,
+      "ttft_ms_avg": 150.14,
+      "ttft_ms_p95": 151.93
+    },
+    "C16": {
+      "concurrency": 16,
+      "num_ok": 16,
+      "num_err": 0,
+      "wall_s": 7.167,
+      "agg_output_tps": 1143.09,
+      "per_req_tps_avg": 96.28,
+      "ttft_ms_avg": 656.55,
+      "ttft_ms_p95": 661.23
+    }
+  },
+  "quality": {
+    "tests": [
+      {
+        "name": "math_exact_4260",
+        "passed": true,
+        "has_reasoning": true,
+        "content": "**4260**\n\n- 137 \u00d7 29 = 3973\n- 482 \u2212 195 = 287\n- 3973 + 287 = **4260**"
+      },
+      {
+        "name": "python_and_10th_prime_29",
+        "passed": true,
+        "content": "## The function\n\n```python\ndef is_prime(n):\n    \"\"\"Return True if n is a prime number, False otherwise.\"\"\"\n    if n < 2:\n        return False          # 0, 1, and negatives are not prime\n    if n < 4:"
+      },
+      {
+        "name": "niah_11k_recall",
+        "passed": true,
+        "prompt_tokens": 12063,
+        "content": "COBALT-7394-QUARTZ"
+      },
+      {
+        "name": "tool_call_qwen4",
+        "passed": true,
+        "tool_calls": [
+          {
+            "id": "call_5d02ec566d5141489f0aa898",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_gpu_temp",
+              "arguments": "{\"gpu_id\": 0}"
+            }
+          }
+        ]
+      }
+    ],
+    "summary": "4/4 passed"
+  },
+  "log_spec": {
+    "log_accept_lengths_tail": [],
+    "log_accept_length_avg": null
+  },
+  "status": "OK",
+  "boot_s": 43.0,
+  "desc": "DFlash2 (incoai) + Triton draft attn (no FlashInfer plan bubble) + FlashInfer Mamba + BF16 KV + FP32 SSM",
+  "extra_args": [
+    "--kv-cache-dtype",
+    "bf16",
+    "--mem-fraction-static",
+    "0.85",
+    "--mamba-backend",
+    "flashinfer",
+    "--speculative-algorithm",
+    "DFLASH",
+    "--speculative-draft-model-path",
+    "/content/models/qwen4-35b-a3b-dflash2-incoai",
+    "--speculative-dflash-block-size",
+    "8",
+    "--speculative-draft-kv-cache-dtype",
+    "bf16",
+    "--speculative-draft-attention-backend",
+    "triton",
+    "--speculative-use-block-verification",
+    "--disable-prefill-cuda-graph"
+  ],
+  "log_stats": {
+    "c1_step_ms_median": 11.595,
+    "c1_step_ms_min": 6.308,
+    "c1_log_peak_tps": 521.51,
+    "c1_log_al_max": 6.12,
+    "c1_log_al_avg": 3.138,
+    "num_c1_samples": 48,
+    "kv_lines": [
+      "[2026-12-10 12:50:02 PID118171] Initialized DFLASH draft runner. attention_backend=triton, model=DFlash2DraftModel, block_size=8, draft_window_size=None, compact_cache=False",
+      "[2026-12-10 12:50:02 PID118171] DFLASH draft runner ready. mask_token=<|MASK|>, mask_token_id=248077, mask_token_id_override=248077, noise_embed_scale=1.0",
+      "[2026-12-10 12:50:03 PID118171] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1101824, K size: 10.51 GB, V size: 10.51 GB",
+      "[2026-12-10 12:50:03 PID118171] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1101824, K size: 2.63 GB, V size: 2.63 GB"
+    ]
+  }
+}
