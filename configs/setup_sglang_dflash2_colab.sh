@@ -32,6 +32,34 @@ for so in $(find "${SITE_SGL}" -name "*.so" 2>/dev/null); do
 done
 SGLANG_BUILD_RUST_EXTS=none uv pip install --python "${VENV_DIR}/bin/python" --no-deps -e "${SGL_SRC}/python"
 
+# Patch SGLang main bug: protocol.py aliases reasoning_effort "off" -> "none",
+# which Qwen4's chat template rejects (expects "off"/"low"/"high"/"xhigh").
+python3 - <<'PYEOF'
+p = "/content/sglang_src/python/sglang/srt/entrypoints/openai/serving_chat.py"
+src = open(p, encoding="utf-8").read()
+tgt = """            if request.chat_template_kwargs:
+                extra_template_kwargs.update(request.chat_template_kwargs)"""
+rep = """            if request.chat_template_kwargs:
+                extra_template_kwargs.update(request.chat_template_kwargs)
+            if (
+                self.reasoning_parser == "qwen4"
+                and "reasoning_effort" in extra_template_kwargs
+            ):
+                extra_template_kwargs["reasoning_effort"] = {
+                    "none": "off",
+                    "minimal": "low",
+                    "medium": "high",
+                    "max": "xhigh",
+                    "ultra": "xhigh",
+                }.get(
+                    extra_template_kwargs["reasoning_effort"],
+                    extra_template_kwargs["reasoning_effort"],
+                )"""
+if 'self.reasoning_parser == "qwen4"' not in src and tgt in src:
+    open(p, "w", encoding="utf-8").write(src.replace(tgt, rep, 1))
+    print("Patched SGLang Qwen4 reasoning_effort mapping.")
+PYEOF
+
 echo "=== [4/5] Restoring SM120 Triton 3.8.0 MoE configs & FlashInfer SM120 cache ==="
 TRITON_CFG_DST="${SGL_SRC}/python/sglang/srt/layers/moe/moe_runner/triton_utils/configs/triton_3_8_0"
 mkdir -p "${TRITON_CFG_DST}"
