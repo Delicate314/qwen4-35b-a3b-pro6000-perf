@@ -1,0 +1,177 @@
+{
+  "device": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "sm_count": 188,
+    "compute_capability": "12.0",
+    "total_memory_gb": 101.974,
+    "l2_cache_mb": 128.0
+  },
+  "dram_bandwidth": {
+    "copy_2gib_ms": 2.9409,
+    "copy_bw_gbs": 1460.43,
+    "add_2gib_ms": 4.3343,
+    "add_bw_gbs": 1486.39
+  },
+  "pcie_bandwidth": {
+    "h2d_gbs": 56.9,
+    "d2h_gbs": 56.56
+  },
+  "ple_gather_8gib": {
+    "1": {
+      "lookups": 16,
+      "gpu_vram_us": 6.91,
+      "pinned_uva_us": 6.77,
+      "speedup": 0.98
+    },
+    "4": {
+      "lookups": 64,
+      "gpu_vram_us": 6.67,
+      "pinned_uva_us": 6.74,
+      "speedup": 1.01
+    },
+    "32": {
+      "lookups": 512,
+      "gpu_vram_us": 6.61,
+      "pinned_uva_us": 9.86,
+      "speedup": 1.49
+    },
+    "128": {
+      "lookups": 2048,
+      "gpu_vram_us": 6.91,
+      "pinned_uva_us": 32.18,
+      "speedup": 4.65
+    },
+    "384": {
+      "lookups": 6144,
+      "gpu_vram_us": 6.64,
+      "pinned_uva_us": 46.33,
+      "speedup": 6.98
+    },
+    "1024": {
+      "lookups": 16384,
+      "gpu_vram_us": 12.36,
+      "pinned_uva_us": 266.87,
+      "speedup": 21.6
+    }
+  },
+  "gemm_peak": {
+    "bf16_8192": {
+      "ms": 2.5824,
+      "tflops": 425.77
+    },
+    "fp8_8192": {
+      "ms": 1.3242,
+      "tflops": 830.31
+    }
+  },
+  "qwen4_bf16_shapes": {
+    "lm_head": {
+      "1": {
+        "us": 674.63,
+        "eff_bw_gbs": 1508.4,
+        "tflops": 1.51
+      },
+      "4": {
+        "us": 669.39,
+        "eff_bw_gbs": 1522.5,
+        "tflops": 6.08
+      },
+      "32": {
+        "us": 707.74,
+        "eff_bw_gbs": 1459.8,
+        "tflops": 45.99
+      },
+      "128": {
+        "us": 734.96,
+        "eff_bw_gbs": 1471.1,
+        "tflops": 177.14
+      },
+      "384": {
+        "us": 995.48,
+        "eff_bw_gbs": 1214.9,
+        "tflops": 392.35
+      }
+    },
+    "gdn_qkvz": {
+      "1": {
+        "us": 10.3,
+        "eff_bw_gbs": 4887.5,
+        "tflops": 4.88
+      },
+      "4": {
+        "us": 13.26,
+        "eff_bw_gbs": 3804.6,
+        "tflops": 15.18
+      },
+      "32": {
+        "us": 22.03,
+        "eff_bw_gbs": 2326.6,
+        "tflops": 73.12
+      },
+      "128": {
+        "us": 25.26,
+        "eff_bw_gbs": 2138.1,
+        "tflops": 255.07
+      },
+      "384": {
+        "us": 54.87,
+        "eff_bw_gbs": 1117.9,
+        "tflops": 352.24
+      }
+    },
+    "qsa_qkv_idx": {
+      "1": {
+        "us": 10.84,
+        "eff_bw_gbs": 3727.5,
+        "tflops": 3.73
+      },
+      "4": {
+        "us": 10.97,
+        "eff_bw_gbs": 3688.2,
+        "tflops": 14.72
+      },
+      "32": {
+        "us": 15.8,
+        "eff_bw_gbs": 2603.8,
+        "tflops": 81.78
+      },
+      "128": {
+        "us": 23.55,
+        "eff_bw_gbs": 1843.7,
+        "tflops": 219.43
+      },
+      "384": {
+        "us": 41.85,
+        "eff_bw_gbs": 1183.1,
+        "tflops": 370.43
+      }
+    },
+    "attn_out": {
+      "1": {
+        "us": 8.18,
+        "eff_bw_gbs": 2051.9,
+        "tflops": 2.05
+      },
+      "4": {
+        "us": 8.15,
+        "eff_bw_gbs": 2064.5,
+        "tflops": 8.23
+      },
+      "32": {
+        "us": 8.07,
+        "eff_bw_gbs": 2127.2,
+        "tflops": 66.51
+      },
+      "128": {
+        "us": 12.19,
+        "eff_bw_gbs": 1505.8,
+        "tflops": 176.23
+      },
+      "384": {
+        "us": 28.39,
+        "eff_bw_gbs": 757.1,
+        "tflops": 226.9
+      }
+    }
+  }
+}

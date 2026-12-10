@@ -1,0 +1,583 @@
+{
+  "hardware": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition (SM120)",
+    "bw_theoretical_gbs": 1792.0,
+    "bw_empirical_gbs": 1486.39,
+    "bw_lmhead_gbs": 1522.5,
+    "bf16_tflops_emp": 425.77,
+    "fp8_tflops_emp": 830.31
+  },
+  "concurrency_sweep_k3": [
+    {
+      "concurrency": 1,
+      "k_spec": 3,
+      "acc_len": 2.6865,
+      "m_target": 4,
+      "e_eff_target": 30.5,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 3.842,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 3.448,
+        "total": 12.056
+      },
+      "tflops_per_step": {
+        "bf16": 0.0225,
+        "fp8": 0.0082,
+        "total": 0.0307
+      },
+      "arithmetic_intensity_flop_per_byte": 2.55,
+      "t_mem_emp_ms": 8.111,
+      "t_mem_theo_ms": 6.728,
+      "t_comp_emp_ms": 0.063,
+      "t_roof_emp_ms": 8.111,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 331.2,
+      "roofline_tps_theo": 399.3,
+      "measured_tps": 242.63,
+      "measured_eff_step_ms": 11.164,
+      "mbu_vs_emp_pct": 72.7,
+      "mbu_vs_theo_pct": 60.3,
+      "mfu_vs_emp_pct": 0.6
+    },
+    {
+      "concurrency": 8,
+      "k_spec": 3,
+      "acc_len": 2.7241,
+      "m_target": 32,
+      "e_eff_target": 163.3,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 20.55,
+        "gdn_state_rw": 1.03,
+        "qsa_kv_idx": 0.03,
+        "mtp_draft": 3.921,
+        "total": 30.164
+      },
+      "tflops_per_step": {
+        "bf16": 0.1799,
+        "fp8": 0.0656,
+        "total": 0.2456
+      },
+      "arithmetic_intensity_flop_per_byte": 8.14,
+      "t_mem_emp_ms": 20.294,
+      "t_mem_theo_ms": 16.833,
+      "t_comp_emp_ms": 0.502,
+      "t_roof_emp_ms": 20.294,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 1073.9,
+      "roofline_tps_theo": 1294.7,
+      "measured_tps": 903.59,
+      "measured_eff_step_ms": 24.118,
+      "mbu_vs_emp_pct": 84.1,
+      "mbu_vs_theo_pct": 69.8,
+      "mfu_vs_emp_pct": 2.1
+    },
+    {
+      "concurrency": 32,
+      "k_spec": 3,
+      "acc_len": 2.6468,
+      "m_target": 128,
+      "e_eff_target": 251.6,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 31.659,
+        "gdn_state_rw": 4.121,
+        "qsa_kv_idx": 0.121,
+        "mtp_draft": 4.941,
+        "total": 45.475
+      },
+      "tflops_per_step": {
+        "bf16": 0.7198,
+        "fp8": 0.2625,
+        "total": 0.9823
+      },
+      "arithmetic_intensity_flop_per_byte": 21.6,
+      "t_mem_emp_ms": 30.594,
+      "t_mem_theo_ms": 25.377,
+      "t_comp_emp_ms": 2.007,
+      "t_roof_emp_ms": 30.594,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 2768.4,
+      "roofline_tps_theo": 3337.6,
+      "measured_tps": 2133.24,
+      "measured_eff_step_ms": 39.704,
+      "mbu_vs_emp_pct": 77.1,
+      "mbu_vs_theo_pct": 63.9,
+      "mfu_vs_emp_pct": 5.1
+    },
+    {
+      "concurrency": 64,
+      "k_spec": 3,
+      "acc_len": 2.6303,
+      "m_target": 256,
+      "e_eff_target": 255.9,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.203,
+        "gdn_state_rw": 8.242,
+        "qsa_kv_idx": 0.241,
+        "mtp_draft": 5.528,
+        "total": 50.847
+      },
+      "tflops_per_step": {
+        "bf16": 1.4395,
+        "fp8": 0.5251,
+        "total": 1.9646
+      },
+      "arithmetic_intensity_flop_per_byte": 38.64,
+      "t_mem_emp_ms": 34.208,
+      "t_mem_theo_ms": 28.374,
+      "t_comp_emp_ms": 4.013,
+      "t_roof_emp_ms": 34.208,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 4921.0,
+      "roofline_tps_theo": 5932.8,
+      "measured_tps": 3174.4,
+      "measured_eff_step_ms": 53.03,
+      "mbu_vs_emp_pct": 64.5,
+      "mbu_vs_theo_pct": 53.5,
+      "mfu_vs_emp_pct": 7.6
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 3,
+      "acc_len": 2.6093,
+      "m_target": 384,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 5.758,
+        "total": 55.328
+      },
+      "tflops_per_step": {
+        "bf16": 2.1593,
+        "fp8": 0.7876,
+        "total": 2.9469
+      },
+      "arithmetic_intensity_flop_per_byte": 53.26,
+      "t_mem_emp_ms": 37.223,
+      "t_mem_theo_ms": 30.875,
+      "t_comp_emp_ms": 6.02,
+      "t_roof_emp_ms": 37.223,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 6729.5,
+      "roofline_tps_theo": 8113.1,
+      "measured_tps": 3826.5,
+      "measured_eff_step_ms": 65.463,
+      "mbu_vs_emp_pct": 56.9,
+      "mbu_vs_theo_pct": 47.2,
+      "mfu_vs_emp_pct": 9.2
+    },
+    {
+      "concurrency": 128,
+      "k_spec": 3,
+      "acc_len": 2.6292,
+      "m_target": 512,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 16.484,
+        "qsa_kv_idx": 0.482,
+        "mtp_draft": 5.859,
+        "total": 59.671
+      },
+      "tflops_per_step": {
+        "bf16": 2.8791,
+        "fp8": 1.0501,
+        "total": 3.9292
+      },
+      "arithmetic_intensity_flop_per_byte": 65.85,
+      "t_mem_emp_ms": 40.145,
+      "t_mem_theo_ms": 33.299,
+      "t_comp_emp_ms": 8.027,
+      "t_roof_emp_ms": 40.145,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 8383.1,
+      "roofline_tps_theo": 10106.7,
+      "measured_tps": 3720.5,
+      "measured_eff_step_ms": 90.455,
+      "mbu_vs_emp_pct": 44.4,
+      "mbu_vs_theo_pct": 36.8,
+      "mfu_vs_emp_pct": 8.9
+    },
+    {
+      "concurrency": 256,
+      "k_spec": 3,
+      "acc_len": 2.6319,
+      "m_target": 1024,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 32.967,
+        "qsa_kv_idx": 0.965,
+        "mtp_draft": 6.013,
+        "total": 76.791
+      },
+      "tflops_per_step": {
+        "bf16": 5.7582,
+        "fp8": 2.1002,
+        "total": 7.8584
+      },
+      "arithmetic_intensity_flop_per_byte": 102.34,
+      "t_mem_emp_ms": 51.663,
+      "t_mem_theo_ms": 42.852,
+      "t_comp_emp_ms": 16.054,
+      "t_roof_emp_ms": 51.663,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 13041.6,
+      "roofline_tps_theo": 15723.0,
+      "measured_tps": 3958.44,
+      "measured_eff_step_ms": 170.21,
+      "mbu_vs_emp_pct": 30.4,
+      "mbu_vs_theo_pct": 25.2,
+      "mfu_vs_emp_pct": 9.4
+    }
+  ],
+  "mtp_k_sweep_c1": [
+    {
+      "concurrency": 1,
+      "k_spec": 0,
+      "acc_len": 1.0,
+      "m_target": 1,
+      "e_eff_target": 8,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 1.007,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 0.0,
+        "total": 5.773
+      },
+      "tflops_per_step": {
+        "bf16": 0.0048,
+        "fp8": 0.002,
+        "total": 0.0068
+      },
+      "arithmetic_intensity_flop_per_byte": 1.18,
+      "t_mem_emp_ms": 3.884,
+      "t_mem_theo_ms": 3.221,
+      "t_comp_emp_ms": 0.014,
+      "t_roof_emp_ms": 3.884,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 257.5,
+      "roofline_tps_theo": 310.4
+    },
+    {
+      "concurrency": 1,
+      "k_spec": 1,
+      "acc_len": 1.77,
+      "m_target": 2,
+      "e_eff_target": 15.8,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 1.982,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 1.149,
+        "total": 7.897
+      },
+      "tflops_per_step": {
+        "bf16": 0.0107,
+        "fp8": 0.0041,
+        "total": 0.0148
+      },
+      "arithmetic_intensity_flop_per_byte": 1.87,
+      "t_mem_emp_ms": 5.313,
+      "t_mem_theo_ms": 4.407,
+      "t_comp_emp_ms": 0.03,
+      "t_roof_emp_ms": 5.313,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 333.1,
+      "roofline_tps_theo": 401.6
+    },
+    {
+      "concurrency": 1,
+      "k_spec": 2,
+      "acc_len": 2.31,
+      "m_target": 3,
+      "e_eff_target": 23.3,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 2.927,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 2.299,
+        "total": 9.991
+      },
+      "tflops_per_step": {
+        "bf16": 0.0166,
+        "fp8": 0.0061,
+        "total": 0.0227
+      },
+      "arithmetic_intensity_flop_per_byte": 2.27,
+      "t_mem_emp_ms": 6.722,
+      "t_mem_theo_ms": 5.575,
+      "t_comp_emp_ms": 0.046,
+      "t_roof_emp_ms": 6.722,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 343.7,
+      "roofline_tps_theo": 414.3
+    },
+    {
+      "concurrency": 1,
+      "k_spec": 3,
+      "acc_len": 2.69,
+      "m_target": 4,
+      "e_eff_target": 30.5,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 3.842,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 3.448,
+        "total": 12.056
+      },
+      "tflops_per_step": {
+        "bf16": 0.0225,
+        "fp8": 0.0082,
+        "total": 0.0307
+      },
+      "arithmetic_intensity_flop_per_byte": 2.55,
+      "t_mem_emp_ms": 8.111,
+      "t_mem_theo_ms": 6.728,
+      "t_comp_emp_ms": 0.063,
+      "t_roof_emp_ms": 8.111,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 331.7,
+      "roofline_tps_theo": 399.8
+    },
+    {
+      "concurrency": 1,
+      "k_spec": 4,
+      "acc_len": 2.95,
+      "m_target": 5,
+      "e_eff_target": 37.6,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 4.728,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 4.597,
+        "total": 14.092
+      },
+      "tflops_per_step": {
+        "bf16": 0.0284,
+        "fp8": 0.0103,
+        "total": 0.0387
+      },
+      "arithmetic_intensity_flop_per_byte": 2.74,
+      "t_mem_emp_ms": 9.481,
+      "t_mem_theo_ms": 7.864,
+      "t_comp_emp_ms": 0.079,
+      "t_roof_emp_ms": 9.481,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 311.2,
+      "roofline_tps_theo": 375.1
+    },
+    {
+      "concurrency": 1,
+      "k_spec": 5,
+      "acc_len": 3.13,
+      "m_target": 6,
+      "e_eff_target": 44.4,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 5.587,
+        "gdn_state_rw": 0.129,
+        "qsa_kv_idx": 0.004,
+        "mtp_draft": 5.747,
+        "total": 16.1
+      },
+      "tflops_per_step": {
+        "bf16": 0.0343,
+        "fp8": 0.0123,
+        "total": 0.0466
+      },
+      "arithmetic_intensity_flop_per_byte": 2.9,
+      "t_mem_emp_ms": 10.832,
+      "t_mem_theo_ms": 8.984,
+      "t_comp_emp_ms": 0.095,
+      "t_roof_emp_ms": 10.832,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 289.0,
+      "roofline_tps_theo": 348.4
+    }
+  ],
+  "mtp_k_sweep_c96": [
+    {
+      "concurrency": 96,
+      "k_spec": 0,
+      "acc_len": 1.0,
+      "m_target": 96,
+      "e_eff_target": 243.9,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 30.684,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 0.0,
+        "total": 48.041
+      },
+      "tflops_per_step": {
+        "bf16": 0.4589,
+        "fp8": 0.1933,
+        "total": 0.6522
+      },
+      "arithmetic_intensity_flop_per_byte": 13.58,
+      "t_mem_emp_ms": 32.321,
+      "t_mem_theo_ms": 26.809,
+      "t_comp_emp_ms": 1.311,
+      "t_roof_emp_ms": 32.321,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 2970.2,
+      "roofline_tps_theo": 3580.9
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 1,
+      "acc_len": 1.77,
+      "m_target": 192,
+      "e_eff_target": 255.4,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.14,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 1.919,
+        "total": 51.417
+      },
+      "tflops_per_step": {
+        "bf16": 1.0257,
+        "fp8": 0.3914,
+        "total": 1.4171
+      },
+      "arithmetic_intensity_flop_per_byte": 27.56,
+      "t_mem_emp_ms": 34.592,
+      "t_mem_theo_ms": 28.693,
+      "t_comp_emp_ms": 2.88,
+      "t_roof_emp_ms": 34.592,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 4912.1,
+      "roofline_tps_theo": 5922.1
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 2,
+      "acc_len": 2.31,
+      "m_target": 288,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.209,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 3.839,
+        "total": 53.405
+      },
+      "tflops_per_step": {
+        "bf16": 1.5925,
+        "fp8": 0.5895,
+        "total": 2.182
+      },
+      "arithmetic_intensity_flop_per_byte": 40.86,
+      "t_mem_emp_ms": 35.93,
+      "t_mem_theo_ms": 29.802,
+      "t_comp_emp_ms": 4.45,
+      "t_roof_emp_ms": 35.93,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 6172.1,
+      "roofline_tps_theo": 7441.1
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 3,
+      "acc_len": 2.69,
+      "m_target": 384,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 5.758,
+        "total": 55.328
+      },
+      "tflops_per_step": {
+        "bf16": 2.1593,
+        "fp8": 0.7876,
+        "total": 2.9469
+      },
+      "arithmetic_intensity_flop_per_byte": 53.26,
+      "t_mem_emp_ms": 37.223,
+      "t_mem_theo_ms": 30.875,
+      "t_comp_emp_ms": 6.02,
+      "t_roof_emp_ms": 37.223,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 6937.6,
+      "roofline_tps_theo": 8364.1
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 4,
+      "acc_len": 2.95,
+      "m_target": 480,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 7.677,
+        "total": 57.247
+      },
+      "tflops_per_step": {
+        "bf16": 2.7261,
+        "fp8": 0.9857,
+        "total": 3.7118
+      },
+      "arithmetic_intensity_flop_per_byte": 64.84,
+      "t_mem_emp_ms": 38.514,
+      "t_mem_theo_ms": 31.946,
+      "t_comp_emp_ms": 7.59,
+      "t_roof_emp_ms": 38.514,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 7353.1,
+      "roofline_tps_theo": 8864.9
+    },
+    {
+      "concurrency": 96,
+      "k_spec": 5,
+      "acc_len": 3.13,
+      "m_target": 576,
+      "e_eff_target": 256.0,
+      "bytes_gb": {
+        "dense_bf16": 4.633,
+        "routed_fp8": 32.212,
+        "gdn_state_rw": 12.363,
+        "qsa_kv_idx": 0.362,
+        "mtp_draft": 9.596,
+        "total": 59.167
+      },
+      "tflops_per_step": {
+        "bf16": 3.2929,
+        "fp8": 1.1838,
+        "total": 4.4767
+      },
+      "arithmetic_intensity_flop_per_byte": 75.66,
+      "t_mem_emp_ms": 39.806,
+      "t_mem_theo_ms": 33.017,
+      "t_comp_emp_ms": 9.16,
+      "t_roof_emp_ms": 39.806,
+      "bound": "MEMORY",
+      "roofline_tps_emp": 7548.7,
+      "roofline_tps_theo": 9100.7
+    }
+  ]
+}
