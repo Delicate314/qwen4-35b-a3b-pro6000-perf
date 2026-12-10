@@ -1,0 +1,55 @@
+{
+  "tag": "exp04c_moe_cutlass",
+  "status": "STARTUP_FAILED",
+  "config": {
+    "desc": "MoE backend: vLLM CUTLASS (--moe-backend cutlass)",
+    "vllm_args": [
+      "--enable-prefix-caching",
+      "--max-model-len",
+      "auto",
+      "--disable-flashinfer-autotune",
+      "--kv-cache-dtype",
+      "nvfp4",
+      "--attention-config.indexer_kv_dtype",
+      "fp8",
+      "--mm-encoder-attn-backend",
+      "TORCH_SDPA",
+      "--enable-auto-tool-choice",
+      "--tool-call-parser",
+      "qwen4",
+      "--reasoning-parser",
+      "qwen4",
+      "--speculative-config",
+      "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"index_share_for_mtp_iteration\":true}",
+      "--moe-backend",
+      "cutlass"
+    ],
+    "env": {}
+  },
+  "startup": {
+    "backends": [],
+    "engram_config": "(APIServer pid=36960) INFO 12-10 10:02:59 [vllm.py:1683] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=False, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)",
+    "kv_cache_summary": "",
+    "kv_blocks": "",
+    "model_load": "",
+    "init_engine": "",
+    "warnings": [],
+    "errors": [
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]         allow_vllm_cutlass=False,",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]         ^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]     )",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]     ^",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]   File \"/usr/local/lib/python3.13/dist-packages/vllm/model_executor/layers/fused_moe/oracle/fp8.py\", line 498, in select_fp8_moe_backend",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]     raise ValueError(",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]         \"vLLM CUTLASS FP8 MoE backend is disabled for this configuration.\"",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825]     )",
+      "(EngineCore pid=37198) ERROR 12-10 10:03:08 [core.py:1825] ValueError: vLLM CUTLASS FP8 MoE backend is disabled for this configuration.",
+      "Traceback (most recent call last):",
+      "raise ValueError(",
+      "ValueError: vLLM CUTLASS FP8 MoE backend is disabled for this configuration.",
+      "Traceback (most recent call last):",
+      "raise RuntimeError(",
+      "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}"
+    ]
+  }
+}

@@ -30,9 +30,11 @@ def stop_vllm():
     time.sleep(2)
 
 
-def wait_health(timeout_s: int = 360) -> tuple[bool, float]:
+def wait_health(proc: subprocess.Popen, timeout_s: int = 360) -> tuple[bool, float]:
     t0 = time.time()
     while time.time() - t0 < timeout_s:
+        if proc.poll() is not None:
+            return False, time.time() - t0
         try:
             with urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3) as r:
                 if r.status == 200:
@@ -123,7 +125,7 @@ def main():
     log_f = open(log_path, "w")
     proc = subprocess.Popen(vllm_cmd, stdout=log_f, stderr=subprocess.STDOUT, env=env, start_new_session=True)
 
-    healthy, boot_s = wait_health(args.startup_timeout)
+    healthy, boot_s = wait_health(proc, args.startup_timeout)
     if not healthy:
         print(f"=== [{args.tag}] FAILED TO START in {boot_s:.1f}s ===", flush=True)
         if proc.poll() is None:
