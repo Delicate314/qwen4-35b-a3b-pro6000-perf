@@ -2,12 +2,13 @@
 
 All scripts listen on `0.0.0.0:8000`, expose `--served-model-name qwen4-35b-a3b-fp8-abliterated`, and enable native `qwen4` reasoning + tool-call parsers for seamless `dsh` compatibility.
 
-## Stack 1: SGLang `main` + DFlash2 (Strictly Lossless Single-Stream `330–557 tok/s`)
+## Stack 1: SGLang `main` + DFlash2 (Fastest Single-Stream & Low-Concurrency `C=1..32`)
 
-Best for personal `dsh` / coding agents / `C=1..16` with **strict zero precision loss** (`FP8` target + `BF16` KV Cache `1.22M` tokens + `FP32` GDN SSM + exact lossless DFlash2 block verification `arXiv:2403.10444`).
+Two ready-to-run launchers sharing the same isolated Python 3.12 venv (`/content/venv_sglang`) and `dsh`-compatible model alias:
 
+- **`start_sglang_nvfp4_dflash2.sh`** — **Max-speed NVFP4 Champion (Live Default)**: `RadixArk/Qwen4-35B-A3B-NVFP4` (experts-only NVFP4 weights × exact BF16 activations via `--moe-runner-backend marlin` W4A16) + `--no-ple-offload-embedding` (all 20B FP8 PLE on GPU VRAM, zero breakable CUDA graph!) + FlashInfer GDN BF16 + `BF16` KV cache (`792K` tokens) + FP8 QSA Indexer + `incoai` DFlash2 + `--enable-cache-report`. Reaches **9.97 ms/step (`100.3 steps/s`)**, **670 tok/s** math, **523 tok/s** @ 15.3K context, **295 tok/s** ZH creative `T=1.0`, and **3,903 tok/s** at `C=32` (`131 ms` TTFT).
+- **`start_sglang_dflash2_lossless.sh`** — **Strictly Lossless FP8 Champion**: `FP8-Abliterated` target + `BF16` KV Cache (`1.22M` tokens) + `FP32` GDN SSM + exact lossless DFlash2 block verification (`arXiv:2403.10444`) + `--enable-cache-report` (GSM8K `519.5 tok/s`, math `596.7 tok/s`, 91K Radix hit `359.1 tok/s` / `399 ms` TTFT).
 - **`setup_sglang_dflash2_colab.sh`** — One-click Colab bootstrap (creates Python 3.12 `/content/venv_sglang`, preserves Rust `.so` extensions, installs `sglang main`, restores DFlash2 models + SM120 Triton configs + precompiled FlashInfer cache from Google Drive).
-- **`start_sglang_dflash2_lossless.sh`** — Live champion launcher (`sgl12`: GSM8K `519.5 tok/s`, sustained peak `557.4 tok/s`, 91K Radix hit `359.1 tok/s` / `399 ms` TTFT).
 - **`sglang_triton_sm120/`** — Custom RTX PRO 6000 Blackwell (SM120, 99 KiB shared-memory safe) Triton 3.8.0 `E=256, N=512, block_shape=[128,128]` MoE configs (`up/gate` and `_down`).
 
 ## Stack 2: vLLM `0.35.0rc1` (High-Concurrency `4,480–10,813 tok/s`)
@@ -23,7 +24,10 @@ Best for multi-user serving & batch concurrency (`C=32..448`).
 ## One-Click Switching on Colab (`switch_backend.sh`)
 
 ```bash
-# Switch to strictly lossless 500+ tok/s SGLang + DFlash2 (C=1..16)
+# Switch to fastest NVFP4 Marlin W4A16 + GPU PLE + DFlash2 (100 steps/s, up to 670 tok/s C=1, 3.9K C=32)
+bash configs/switch_backend.sh sglang-nvfp4
+
+# Switch to strictly lossless FP8-Abliterated SGLang + DFlash2 (C=1..16)
 bash configs/switch_backend.sh sglang-lossless
 
 # Switch to high-concurrency vLLM (C=64..304, up to 9.6K steady-state)

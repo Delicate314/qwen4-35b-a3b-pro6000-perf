@@ -1,0 +1,85 @@
+{
+  "tag": "fp8_dflash2_lossless",
+  "timestamp": "2026-12-10 22:17:27",
+  "avg_decode_tps": 376.6,
+  "results": [
+    {
+      "id": "math_t0",
+      "desc": "Math reasoning (T=0, 1024 tok)",
+      "prompt_tokens": 139,
+      "cached_tokens": 0,
+      "completion_tokens": 556,
+      "ttft_ms": 652.8,
+      "total_ms": 1584.6,
+      "decode_tps": 596.7,
+      "e2e_tps": 350.9,
+      "reasoning": "Daily revenue: 47*14 = 658; 63*19 = 1197; 29*31 = 899. Sum = 658+1197 = 1855; +899 = 2754.\n\n18 days: 2754 * 18 = 49572.\n\nTax 12%: 49572 * 0.12 = 5948.64. Remaining: 49572 - 5948.64 = 43623.36. Minus 1250 = 42373.36.\n\nCheck: 49572 * 0.88 = 43623.36. Yes.\n\nFinal: 42373.36",
+      "content": "## Step 1: Daily revenue by widget type\n\n- Widget A: 47 × $14 = **$658**\n- Widget B: 63 × $19 = **$1,197**\n- Widget C: 29 × $31 = **$899**\n\n## Step 2: Total daily revenue\n\n658 + 1,197 + 899 = **$2,754 per day**\n\n## Step 3: Revenue over 18 days\n\n2,754 × 18 = **$49,572**\n\n(2,754 × 18 = 2,754 × 20 − 2,754 × 2 = 55,080 − 5,508 = 49,572)\n\n## Step 4: Deduct 12% tax\n\nTax = 49,572 × 0.12 = $5,948.64\n\nRemaining = 49,572 − 5,948.64 = **$43,623.36**\n\n(Equivalently: 49,572 × 0.88 = 43,623.36)\n\n## Step 5: Subtract the fixed fee\n\n43,623.36 − 1,250 = **$42,373.36**\n\nFINAL: 42373.36"
+    },
+    {
+      "id": "code_t0",
+      "desc": "Python coding (T=0, 1024 tok)",
+      "prompt_tokens": 80,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 773.1,
+      "total_ms": 3237.8,
+      "decode_tps": 415.5,
+      "e2e_tps": 316.3,
+      "reasoning": "Write an O(1) LFU cache. Classic approach: two hash maps (key->value, key->freq) plus freq->ordered list of keys (use OrderedDict or doubly linked list). O(1) with OrderedDict per frequency.\n\nLet me write it with freq -> OrderedDict (insertion order = LRU within frequency).\n\nImplementation:\n\n```python\nfrom collections import OrderedDict\n\nclass LFUCache:\n    def __init__(self, capacity: int):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._values = {}      # key -> value\n        self._freq = {}        # key -> frequency\n        self._buckets = {}     # freq -> OrderedDict[key] = None (LRU order)\n        self._min_freq = 0\n\n    def _touch(self, key):\n        f = self._freq[key]\n        bucket = self._buckets[f]\n        del bucket[key]\n        if not bucket:\n            del self._buckets[f]\n            if self._min_freq == f:\n                self._min_freq = f + 1\n        self._freq[key] = f + 1\n        self._buckets.setdefault(f + 1, OrderedDict())[key] = None\n\n    def get(self, key):\n        if key not in self._values:\n            return -1\n        self._touch(key)\n        return self._values[key]\n\n    def put(self, key, value):\n        if self._capacity <= 0:\n            return\n        if key in self._values:\n            self._values[key] = value\n            self._touch(key)\n            return\n        if len(self._values) >= self._capacity:\n            self._evict()\n        self._values[key] = value\n        self._freq[key] = 1\n        self._buckets.setdefault(1, OrderedDict())[key] = None\n        self._min_freq = 1\n\n    def _evict(self):\n        bucket = self._buckets[self._min_freq]\n        victim = next(iter(bucket))  # oldest\n        del bucket[victim]\n        if not bucket:\n            del self._buckets[self._min_freq]\n        del self._values[victim]\n        del self._freq[victim]\n```\n\nNote: `next(iter(bucket))` is O(1) for OrderedDict. Good.\n\nAlso could add a doubly-linked-list version, but OrderedDict is fine and self-contained.\n\nThen 5 assert tests verifying eviction order and tie-breaking by LRU.\n\nTest 1: basic get/put.\nTest 2: eviction when all frequencies equal → LRU tie-break.\nTest 3: eviction respects min frequency (not LRU overall).\nTest 4: get updates frequency, changing eviction order.\nTest 5: capacity 1 / update existing key / re-insertion resets freq.\n\nLet me write tests carefully.\n\nTest 1:\n```\nc = LFUCache(2)\nc.put(1,1); c.put(2,2)\nassert c.get(1) == 1\nc.put(3,3)  # evicts 2 (freq 1 vs 1, LRU)\nassert c.get(2) == -1\nassert c.get(3) == 3\n```\n\nTest 2: tie-break by LRU among equal freq:\n```\nc = LFUCache(3)\nc.put(1,1); c.put(2,2); c.put(3,3)\nc.get(1)  # freq 2 for 1\nc.put(4,4)  # evict min freq = 1 → among {2,3} LRU is 2\nassert c.get(2) == -1\nassert c.get(3) == 3\nassert c.get(4) == 4\nassert c.get(1) == 1\n```\n\nTest 3: min freq beats LRU:\n```\nc = LFUCache(2)\nc.put(1,1)\nc.put(2,2)\nc.get(1)   # 1 freq 2\nc.put(3,3) # evict 2 (freq1) even though 1 is older? 1 is older but freq 2\nassert c.get(1) == 1\nassert c.get(2) == -1\n```\n\nTest 4: after eviction, freq resets on reinsertion:\n```\nc = LFUCache(2)\nc.put(1,1); c.put(2,2)\nc.get(1); c.get(2)  # both freq 2\nc.put(3,3)",
+      "content": ""
+    },
+    {
+      "id": "pelican_zh_t1",
+      "desc": "Pelican SVG creative (ZH, T=1.0, 1024 tok)",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 812.3,
+      "total_ms": 5038.0,
+      "decode_tps": 242.3,
+      "e2e_tps": 203.3,
+      "reasoning": "The user wants an HTML page displaying a 2D animation of a pelican riding a bicycle in SVG. Let's create a nicely animated SVG with rotating wheels, pedaling feet, and a moving background. I'll write self-contained HTML that uses SMIL animation or CSS animation.\n\nMaking a cute pelican: a white body, a big orange beak with a pouch, riding a bicycle. The wheels rotate, the pedals spin, and the clouds and ground move by.\n\nUse CSS animations inside SVG or in HTML. Let's design coordinates.\n\nBicycle: two wheels, rear wheel center (350, 400), front wheel (550, 400), radius 55. The frame connects them. Pedal crank at (450, 400). Pelican sitting on the saddle, body above, wings on the handlebars.\n\nAdd a rotating ground line and moving clouds.\n\nPedals: crank rotation is animated; foot attached to pedal. Simplification: draw the crank arm with a line, use rotate transform animation; foot as a small ellipse.\n\nLet's write out the SVG:\n\nviewBox=\"0 0 800 500\".\n\nSky gradient background, sun, clouds moving right to left (either animateTransform or CSS translate). Ground road with dashed lines moving.\n\nWheels: group of tire circle, spokes. CSS rotate animation with center as transform-origin.\n\nCrank rotation: same center.\n\nPelican legs connect body to pedals — animate legs as paths? More simply: legs as two lines from body to pedal position, animated with keyframes? Simplest way: attach feet to the pedals (child of the rotating crank group) and keep legs as lines from hip to foot. Animating the lines to follow is complex. Alternative: draw legs bent — animate with SVG path with <animate> on the \"d\" attribute. Might get complex; simpler approach: keep legs short, draw as a path with morphing values between a few keyframes, roughly matching the crank rotation.\n\nCrank rotates 360° in 1 second. Two legs offset by 180°. Leg from hip (430, 300) to pedal. The pedal position traces a circle of radius 25 around (450, 400). Path morph values at 4 keyframes:\n\nPedal angles: 0° (right): (475,400); 90° (down): (450,425); 180° (left): (425,400); 270° (up): (450,375).\n\nKnee position bends outward; approximate knee path. Use quadratic curve: hip + Q knee + foot.\n\nLeg 1 values:\nt0: M430,300 Q470,340 475,400\nt1: M430,300 Q480,380 450,425\nt2: M430,300 Q455,360 425,400\nt3: M430,300 Q440,330 450,375\nback to t0.\n\nLeg 2 (offset, far side, darker color) with phase shifted.\n\nPelican body: ellipse at (400, 270), with a big pouch/beak extending forward (right) toward the handlebars at (560?). Actually the handlebars are above the front wheel (550). The pelican's wings reach forward.\n\nHmm, is the pelican facing right? The bicycle is usually drawn facing right; the pelican faces right, so the beak faces right. The saddle is at the rear, around (360, 310). The body is an ellipse centered around (390, 270). Tail on the left. Beak: a long orange shape from the head (470, 230) extending right to (540, 250), with the pouch beneath it. Handlebars at (540, 320)? The top of the front wheel is (550, 345); the fork rises up to handlebars around (535, 300).\n\nWings: from the body to the handlebars.\n\nEyes are small circles on the head.\n\nCrank center (450, 410)? Bottom bracket near the midpoint between the wheels, at y ~ 400. Set wheels at y=410, r=55, crank at (450,",
+      "content": ""
+    },
+    {
+      "id": "pelican_zh_t0",
+      "desc": "Pelican SVG creative (ZH, T=0.0, 1024 tok)",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 687.7,
+      "total_ms": 4813.9,
+      "decode_tps": 248.2,
+      "e2e_tps": 212.7,
+      "reasoning": "The user is asking for an HTML file containing an SVG animation of a pelican riding a bicycle. Let's create a fun, detailed SVG animation with rotating wheels, pedaling legs, moving scenery, and so on.\n\nLet's design it:\n- Sky background, moving clouds, scrolling ground\n- Bicycle: two wheels with rotating spokes, frame, pedals\n- Pelican: body, big beak with pouch, wings, legs pedaling\n- Animation: wheel rotation, pedal rotation, leg movement, up-and-down bobbing of the pelican, scrolling ground lines\n\nUse CSS animations inside the SVG, or use SMIL. CSS is easier.\n\nLet's write the code carefully.\n\nBicycle geometry: rear wheel center (250, 400), front wheel (450, 400), wheel radius 60. Frame: bottom bracket around (330, 400)? Actually the bottom bracket is usually between the wheels, slightly lower. Let's set it up like this:\n- Rear wheel: cx=250, cy=400, r=60\n- Front wheel: cx=450, cy=400, r=60\n- Bottom bracket (crank center): (340, 410)\n- Seat tube goes up from BB to saddle (310, 300)\n- Down tube from BB to head tube (430, 310)\n- Top tube from seat to head\n- Fork from head to front wheel hub\n- Chainstay from rear hub to BB, seatstay from rear hub to saddle\n- Handlebars at (435, 295)\n- Crank arms rotate around BB, pedals at the ends\n\nPelican sits on the saddle: body ellipse around (300, 250), neck goes up to head (330, 170), big beak extends forward with pouch. Legs go from body to pedals — animate the legs with a group rotating around the BB? Simpler: draw the legs as two lines from hip to pedal position, and animate the pedal rotation. For the legs, we can use a group that rotates around the BB with the foot at the pedal position, and the leg is a line from hip to foot. The hip is fixed, the foot rotates — the leg length changes. A common trick: rotate the whole leg group around the hip? Or just animate the pedal rotation and draw the legs as lines with animated endpoints (SMIL animate on x2/y2). CSS can't easily animate line endpoints. Use SMIL <animate> for the leg lines, or use a rotating group.\n\nSimple approach: put the foot on the pedal, and the pedal rotates around the BB. Leg = line from hip (fixed) to foot (rotating). Use SMIL animate on the line's x2/y2 with keyframes matching the circular motion. Crank radius 25. Foot position: (340 + 25cos θ, 410 + 25 sin θ). Animate x2 and y2 with values at 0°, 90°, 180°, 270°, 360°: x: 365, 340, 315, 340, 365; y: 410, 435, 410, 385, 410. Use calcMode linear — the chord approximation is fine.\n\nThe other leg is offset by 180°: x: 315, 340, 365, 340, 315; y: 410, 385, 410, 435, 410.\n\nCrank arms: two lines from BB to pedal, rotating group with CSS rotate animation.\n\nWheels: group of spokes, CSS rotate animation, transform-origin at the wheel center. Use transform-box: fill-box? Better to set transform-origin in px units.\n\nGround: scrolling dashed lines, or moving grass tufts. Clouds drift.\n\nPelican body bobs up and down slightly. Wings might flap a little. Beak pouch wobbles.\n\nLet's write the HTML with embedded SVG and CSS.\n\nColors: pelican white/gray, orange beak, red bicycle frame.\n\nLet's write the code:\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh\">\n<head>\n<meta charset=\"UTF-8\">\n<title>鹈鹕骑自行车</title>\n<style>\n  body { margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; background:linear-gradient(#87CE",
+      "content": ""
+    },
+    {
+      "id": "longctx_cold",
+      "desc": "Long-context ~10K needle (Cold, T=0)",
+      "prompt_tokens": 15260,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_ms": 1708.2,
+      "total_ms": 3200.3,
+      "decode_tps": 343.2,
+      "e2e_tps": 160.0,
+      "reasoning": "The user asks for node_0314's secret_checksum, temp_c, and bw_gbs.\n\nFrom the log: node_0314: gpu=RTX_PRO_6000_SM120 temp_c=54 bw_gbs=1662 err_code=3\n\nSpecial needle: node_0314 has secret_checksum=948271.\n\nSo answer: secret_checksum=948271, temp_c=54, bw_gbs=1662.\n\nBrief explanation: the checksum is given in the special needle line; temp and bw from the log entry. Also could note err_code=3.\n\nMaybe add context: node_0314 sits in a block where temps cycle 40→64 and bw ramps 1500→1779 then wraps. Let me verify neighbors: node_0313 temp 53 bw 1649 err 83; node_0314 temp 54 bw 1662 err 3; node_0315 temp 55 bw 1675 err 20. Yes consistent with +1 temp, +13 bw.\n\nKeep it brief.",
+      "content": "**node_0314: secret_checksum = 948271, temp_c = 54, bw_gbs = 1662**\n\n**Where each value comes from:**\n\n- **secret_checksum = 948271** — this is not in the per-node telemetry line itself; it's carried in the special needle line: `node_0314 has secret_checksum=948271`.\n- **temp_c = 54** and **bw_gbs = 1662** — read directly from the log entry:\n  `node_0314: gpu=RTX_PRO_6000_SM120 temp_c=54 bw_gbs=1662 err_code=3`\n\n**Sanity check against neighbors** (the log ramps temperature +1 °C and bandwidth +13 GB/s per node, wrapping at 64 °C / ~1779 GB/s):\n\n| node | temp_c | bw_gbs | err_code |\n|---|---|---|---|\n| 031"
+    },
+    {
+      "id": "longctx_warm",
+      "desc": "Long-context ~10K follow-up (Warm Cache, T=0)",
+      "prompt_tokens": 15329,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_ms": 1442.6,
+      "total_ms": 2679.4,
+      "decode_tps": 413.9,
+      "e2e_tps": 191.1,
+      "reasoning": "We need to compute secret_checksum + temp_c * bw_gbs for node_0314.\n\nsecret_checksum = 948271\ntemp_c = 54\nbw_gbs = 1662\n\n54 * 1662 = 89748\n948271 + 89748 = 1038019\n\nLet me verify: 1662 * 54 = 1662*50 = 83100, 1662*4 = 6648, total = 89748. Yes.\n948271 + 89748 = 1,038,019. Yes.\n\nNow write a 10-line Python verifier. Exactly 10 lines presumably. Let me write a clean 10-line script.\n\nLet me count lines carefully.\n\n```python\n1: secret_checksum = 948271\n2: temp_c = 54\n3: bw_gbs = 1662\n4: product = temp_c * bw_gbs\n5: total = secret_checksum + product\n6: expected = 1038019\n7: print(f\"{temp_c} * {bw_gbs} = {product}\")\n8: print(f\"{secret_checksum} + {product} = {total}\")\n9: assert total == expected, f\"MISMATCH: {total} != {expected}\"\n10: print(\"VERIFIED: secret_checksum + temp_c * bw_gbs ==\", total)\n```\n\nThat's 10 lines. Good.\n\nAlso maybe show step-by-step computation. Let me present the arithmetic steps clearly.\n\nAlso note: the log line for node_0314: temp_c=54 bw_gbs=1662 err_code=3. Yes, matches.\n\nLet me double check the log entry: \"node_0314: gpu=RTX_PRO_6000_SM120 temp_c=54 bw_gbs=1662 err_code=3\" — yes.\n\nPresent answer.",
+      "content": "## Step-by-step computation\n\nValues from the log line for `node_0314` (`temp_c=54 bw_gbs=1662"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B-FP8 Performance Optimization on NVIDIA RTX PRO 6000 Blackwell (96 GB, SM120)
 
-Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & SGLang source-code auditing, SM120 Triton 3.8.0 MoE autotuning, and **43 controlled experiments** (`30` vLLM + `13` SGLang/DFlash2) optimizing `Qwen4-35B-A3B-FP8-Abliterated` on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7, 188 SMs, SM120)**.
+Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & SGLang source-code auditing, SM120 Triton 3.8.0 MoE autotuning, and **48 controlled experiments** (`30` vLLM + `13` SGLang FP8/DFlash2 + `5` SGLang NVFP4/DFlash2) optimizing `Qwen4-35B-A3B` on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7, 188 SMs, SM120)**.
 
 ## Key Results Summary
 
@@ -11,7 +11,8 @@ Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & S
 | **vLLM Balanced (`exp10b`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 276.7 (290.2) tok/s | 8.41 ms / 26.1 ms | **5,406** / 7,954 | 8,196 / **9,653** (`C=304`) | **4/4 PASS** |
 | **vLLM Max C=256 (`exp10a`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 266.8 (284.1) tok/s | 8.38 ms / 26.9 ms | 5,361 / **8,100** | 8,355 / 9,629 (`C=304`) | **4/4 PASS** |
 | **vLLM Pure-Text 10K (`exp10d`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=1` | 254.2 (260.9) tok/s | **7.03 ms** / 24.3 ms | — / 7,973 | **9,251** / **10,813** (`C=448`) | Text-Only |
-| **SGLang + DFlash2 Lossless (`sgl12`, LIVE)** | **Strict Lossless: FP8 + BF16 KV (1.22M) + FP32 SSM + DFlash2 Block-8** | **519.5 tok/s GSM8K / 333–359 tok/s Code & 91K Ctx / 557.4 tok/s Peak** | 11.60–11.73 ms / 30.5 ms | `C=16`: 1,230 | 91K Radix Hit: **399 ms TTFT, 359 tok/s** | **4/4 PASS** |
+| **SGLang + DFlash2 FP8 Lossless (`sgl12`)** | **Strict Lossless: FP8 + BF16 KV (1.22M) + FP32 SSM + DFlash2 Block-8** | **519.5 tok/s GSM8K / 596.7 Math / 333–415 Code** | 11.60–12.3 ms / 30.5 ms | `C=16`: 1,230 | 91K Radix Hit: **399 ms TTFT, 359 tok/s** | **4/4 PASS** |
+| **SGLang + DFlash2 NVFP4 (`Exp2A`, LIVE)** | **Experts-only NVFP4 × BF16 Act (Marlin W4A16) + GPU PLE + BF16 KV (792K) + BF16 SSM** | **670.2 tok/s Math / 523.2 @ 15K Ctx / 294.6 ZH Creative** | **9.97 ms (`100.3 Hz`)** / 35.7 ms | `C=8`: 1,874 / `C=32`: **3,903** | **+11.5% avg, +21.6% ZH creative, +26.4% 15K ctx** | **PASS (Exact Math & 15K NIAH)** |
 
 - **Strictly Lossless Single-Stream Decode (`C=1`, SGLang `main` + `incoai/Qwen4-35B-A3B-DFlash2`)**: Breaks **500+ tok/s** with **zero precision degradation** (exact original FP8 weights, 100% unquantized BF16 KV cache + BF16 Indexer holding `1,217,664` tokens, exact FP32 GDN SSM via SGLang's lossless `(u, k, g)` tuple ring, and exact lossless block verification `arXiv:2403.10444 Algorithm 2`): **`519.5 tok/s`** sustained on GSM8K math, **`557.4 tok/s`** sustained decode peak (`AL=6.62`), **`333.1 tok/s`** on 1,536-token Python coding, and **`359.1 tok/s`** at **91,113-token context** (`399 ms` Radix prefix-hit TTFT).
 - **High-Concurrency Throughput (vLLM `C=256..448`)**: **`8,099.9 tok/s`** at `C=256` (`+104.6%` vs standardized baseline, `2.54×` vs prior `3,191.5 tok/s` peak) with `C=256` TTFT reduced **`6.9×`** (`8.44 s → 1.23 s`); pure-text `k=1` reaches **`9,250.9 tok/s` wall-time** and **`10,812.6 tok/s` steady-state** at `C=448`.
@@ -27,7 +28,8 @@ Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & S
 
 ## Repository Structure
 
-- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, vLLM & SGLang `nsys` kernel attribution, all 43 experiments, lossless verification, and frontier analysis)
+- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, vLLM & SGLang `nsys` kernel attribution, all 43 FP8 experiments, lossless verification, and frontier analysis)
+- [`docs/NVFP4_VS_FP8_REPORT.md`](docs/NVFP4_VS_FP8_REPORT.md) — NVFP4 Marlin W4A16 + GPU-resident PLE + FlashInfer GDN vs. FP8 Lossless A/B speed & quality report (`9.97 ms/step`, `670 tok/s` math, `3,903 tok/s` `C=32`)
 - [`configs/`](configs/) — Ready-to-run production launch scripts (`start_sglang_dflash2_lossless.sh` LIVE + 4 vLLM profiles) + SM120-tuned SGLang Triton 3.8.0 MoE JSONs (`configs/sglang_triton_sm120/`)
 - [`results/`](results/) — Complete benchmark JSONs (`exp00`–`exp10d`, `sgl00`–`sgl12`), `summary_experiments.csv`, `hw_microbench.json`, `roofline_analysis.json`, `nsys_baseline_analysis.json`, `nsys_champion_analysis.json`, `nsys_sglang_dflash2_c1.json`, and `*_quality.json`
 - [`scripts/`](scripts/) — Reproducible vLLM & SGLang benchmark harnesses, SM120 Triton MoE autotuner, hardware microbenchmarks, Roofline calculator, `nsys` profiling scripts, and quality verifiers
