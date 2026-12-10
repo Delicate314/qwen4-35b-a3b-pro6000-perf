@@ -30,6 +30,7 @@ Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & S
 
 - [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, vLLM & SGLang `nsys` kernel attribution, all 43 FP8 experiments, lossless verification, and frontier analysis)
 - [`docs/NVFP4_VS_FP8_REPORT.md`](docs/NVFP4_VS_FP8_REPORT.md) — NVFP4 Marlin W4A16 + GPU-resident PLE + FlashInfer GDN vs. FP8 Lossless A/B speed & quality report (`9.97 ms/step`, `670 tok/s` math, `3,903 tok/s` `C=32`)
+- [`docs/EVAL_BENCHMARK_REPORT.md`](docs/EVAL_BENCHMARK_REPORT.md) — Standard 8-benchmark Coding, Math, PhD Science & Multimodal Video scorecard (`1,459` evaluated items: HumanEval `96.34%`, MBPP `84.82%`, GSM8K `98.00%`, MATH-500 `98.00%`, AIME 2025 `80.00%`, AIME 2026 `73.33%`, GPQA Diamond `83.33%` / `90.16%` non-trunc, VideoIndex `51.92%` native)
 - [`configs/`](configs/) — Ready-to-run production launch scripts (`start_sglang_dflash2_lossless.sh` LIVE + 4 vLLM profiles) + SM120-tuned SGLang Triton 3.8.0 MoE JSONs (`configs/sglang_triton_sm120/`)
 - [`results/`](results/) — Complete benchmark JSONs (`exp00`–`exp10d`, `sgl00`–`sgl12`), `summary_experiments.csv`, `hw_microbench.json`, `roofline_analysis.json`, `nsys_baseline_analysis.json`, `nsys_champion_analysis.json`, `nsys_sglang_dflash2_c1.json`, and `*_quality.json`
 - [`scripts/`](scripts/) — Reproducible vLLM & SGLang benchmark harnesses, SM120 Triton MoE autotuner, hardware microbenchmarks, Roofline calculator, `nsys` profiling scripts, and quality verifiers
