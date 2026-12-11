@@ -71,7 +71,25 @@ All runs used Qwen4's official Thinking sampling parameters (`temperature=1.0`, 
 
 ---
 
-## 4. Reproducible Artifacts
+## 4. Cross-Model Reference (vs. `GLM-5.3-Flash` & `DeepSeek-V4.1-Flash`)
+
+Reference figures are sourced from official HuggingFace model cards (`deepseek-ai/DeepSeek-V4.1-Flash`, `deepseek-ai/DeepSeek-V4.1-Flash-1017`, `zai-org/GLM-5.3-Flash`, `Qwen/Qwen4-35B-A3B`) and Artificial Analysis (note different harness/budget conventions across model cards).
+
+| Metric / Benchmark | **Qwen4-35B-A3B NVFP4** (Single 96 GB GPU) | **GLM-5.3-Flash** (Z.ai) | **DeepSeek-V4.1-Flash** | **DeepSeek-V4.1-Flash-1017** |
+|---|---:|---:|---:|---:|
+| **Params (Total / Active)** | **35B / 3B** (+20B PLE) | 320B / 18B | 552B / 16B decode | 552B / 16B decode |
+| **AA Intelligence Index** | 25 | 28 | 32 | 32 |
+| **GPQA Diamond** | **83.3%**@32K (**90.2%** non-trunc) / Chart **86.9%** | 88.1% (DS card) – 91.2% | 90.9% | — |
+| **MATH-500** | **98.0%** (semantic **98.8%**) | ~91.8% – 94.0% | ~96%+ (max effort) | — |
+| **AIME 2025 / 2026** | **80.0% / 73.3%** (**100% / 91.7%** non-trunc) | ~86.7% – 93.3% | ~93%+ (max effort) | — |
+| **DeepSWE v1.1** (Chart / Official) | 61.8 | 63.4 (blog) / 66.9 (DS card) | 74.2 | **77.0** |
+| **NL2Repo-Bench** (Chart / Official) | 51.7 | 58.0 | 64.0 – 65.4 | **68.2** |
+| **Terminal-Bench 4.x** (Chart / Official) | 21.2 (v4.1) | 37.9 (v4.0) | 31.2 (v4.0) | **42.3** (v4.0) |
+| **AutomationBench** (Chart / Official) | **57.9** (AA) | 48.8 (v1.0.6) | — | — |
+
+---
+
+## 5. Reproducible Artifacts
 
 - Scripts: [`scripts/eval_coding_math_suite.py`](../scripts/eval_coding_math_suite.py), [`scripts/eval_gpqa_diamond.py`](../scripts/eval_gpqa_diamond.py), [`scripts/eval_videoindex.py`](../scripts/eval_videoindex.py)
 - Raw per-problem JSON logs: [`results/eval_coding_nvfp4.json`](../results/eval_coding_nvfp4.json), [`results/eval_math_2a_nvfp4.json`](../results/eval_math_2a_nvfp4.json), [`results/eval_math500_nvfp4.json`](../results/eval_math500_nvfp4.json), [`results/eval_gpqa_nvfp4.json`](../results/eval_gpqa_nvfp4.json), [`results/eval_videoindex_nvfp4.json`](../results/eval_videoindex_nvfp4.json)

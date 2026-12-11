@@ -1,0 +1,21 @@
+{
+  "model": "RadixArk/Qwen4-35B-A3B-NVFP4 (Marlin W4A16 + GPU PLE + FlashInfer GDN BF16 + DFlash2 incoai)",
+  "hardware": "NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB, SM120)",
+  "config": {
+    "cuda_graph_max_bs_decode": 32,
+    "max_mamba_cache_size": 211,
+    "max_running_requests_effective": 42,
+    "kv_cache_dtype": "bf16",
+    "kv_cache_tokens": 792448
+  },
+  "workload": "VM-local 127.0.0.1:8000, max_tokens=256, temperature=0.0",
+  "sweep": [
+    {"concurrency": 1,  "sys_tps": 556.3,  "per_req_decode_tps": 600.5, "ttft_avg_ms": 33.6,   "ttft_p95_ms": 33.6,   "wall_s": 0.46, "errors": 0, "notes": "Full CUDA Graph"},
+    {"concurrency": 8,  "sys_tps": 1903.5, "per_req_decode_tps": 291.1, "ttft_avg_ms": 42.5,   "ttft_p95_ms": 42.6,   "wall_s": 1.08, "errors": 0, "notes": "Multi-agent sweet spot"},
+    {"concurrency": 16, "sys_tps": 2840.2, "per_req_decode_tps": 218.0, "ttft_avg_ms": 69.7,   "ttft_p95_ms": 70.7,   "wall_s": 1.44, "errors": 0, "notes": "Full CUDA Graph"},
+    {"concurrency": 32, "sys_tps": 3814.7, "per_req_decode_tps": 139.1, "ttft_avg_ms": 113.8,  "ttft_p95_ms": 116.4,  "wall_s": 2.15, "errors": 0, "notes": "Peak CUDA Graph throughput"},
+    {"concurrency": 48, "sys_tps": 2581.6, "per_req_decode_tps": 112.6, "ttft_avg_ms": 1389.0, "ttft_p95_ms": 3427.5, "wall_s": 4.76, "errors": 0, "notes": "Exceeds CG=32 -> eager fallback cliff"},
+    {"concurrency": 64, "sys_tps": 3432.4, "per_req_decode_tps": 116.4, "ttft_avg_ms": 1089.6, "ttft_p95_ms": 2928.9, "wall_s": 4.77, "errors": 0, "notes": "42 in-flight + queued"},
+    {"concurrency": 96, "sys_tps": 3371.9, "per_req_decode_tps": 103.9, "ttft_avg_ms": 2192.4, "ttft_p95_ms": 5526.2, "wall_s": 7.29, "errors": 0, "notes": "42 in-flight + queued, zero errors"}
+  ]
+}

@@ -50,7 +50,28 @@ All A/B latency runs used the identical 6-task streaming suite (`scripts/bench_f
 
 ---
 
-## 4. Production Deployment & One-Click Switching
+## 4. Concurrency Scaling Sweep (`C=1 → 96`) & Capacity Ceilings
+
+Measured directly on `pro6000` VM localhost against the live NVFP4 Marlin W4A16 champion (`results/nvfp4_concurrency_sweep_c1_c96.json`, `max_tokens=256`, `T=0.0`):
+
+| Concurrency `C` | System Throughput | Per-Req Decode | Avg TTFT | P95 TTFT | Errors | Execution Regime |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 556.3 tok/s | **600.5 tok/s** | 33.6 ms | 33.6 ms | 0 | Full CUDA Graph |
+| 8 | 1,903.5 tok/s | **291.1 tok/s** | 42.5 ms | 42.6 ms | 0 | Multi-agent sweet spot |
+| 16 | 2,840.2 tok/s | **218.0 tok/s** | 69.7 ms | 70.7 ms | 0 | Full CUDA Graph |
+| **32** | **3,814.7 tok/s** | **139.1 tok/s** | **113.8 ms** | **116.4 ms** | **0** | **Peak throughput (full `--cuda-graph-max-bs-decode 32`)** |
+| 48 | 2,581.6 tok/s | 112.6 tok/s | 1,389.0 ms | 3,427.5 ms | 0 | Exceeds `CG=32` → eager dispatch cliff (`max_running_requests` capped at `42` by `max_mamba_cache_size=211`) |
+| 64 | 3,432.4 tok/s | 116.4 tok/s | 1,089.6 ms | 2,928.9 ms | 0 | 42 in-flight + 22 queued cleanly |
+| 96 | 3,371.9 tok/s | 103.9 tok/s | 2,192.4 ms | 5,526.2 ms | 0 | 42 in-flight + 54 queued cleanly |
+
+**Capacity rules**:
+- **Optimal operating ceiling**: **`C ≤ 32`** (stays inside full CUDA Graphs; `33..42` drops into eager mode).
+- **Hard in-flight cap**: **`42` active sequences** (`max_mamba_cache_size=211` ÷ 5 state slots/req); higher concurrency queues cleanly with `0` errors.
+- **KV cache capacity (`792,448` BF16 tokens)**: supports full `C=32` up to `16K` independent context per request (`~24` @ `32K`, `~12` @ `64K`, or full `32` with shared Radix prefix).
+
+---
+
+## 5. Production Deployment & One-Click Switching
 
 - **Live default launcher**: [`configs/start_sglang_nvfp4_dflash2.sh`](../configs/start_sglang_nvfp4_dflash2.sh) (listens on `0.0.0.0:8000`, exposes `--served-model-name qwen4-35b-a3b-fp8-abliterated`, enables `--enable-cache-report` for `dsh` / `Agent Speed`).
 - **One-click switching on Colab**:
