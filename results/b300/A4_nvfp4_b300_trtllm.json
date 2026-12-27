@@ -1,0 +1,145 @@
+{
+  "tag": "A4_nvfp4_b300_trtllm",
+  "timestamp": "2026-12-27 11:48:14",
+  "avg_decode_tps": 879.1,
+  "avg_e2e_tps": 766.7,
+  "ab_results": [
+    {
+      "id": "math_t0",
+      "prompt_tokens": 139,
+      "cached_tokens": 0,
+      "completion_tokens": 737,
+      "ttft_ms": 60.42,
+      "total_ms": 582.61,
+      "decode_tps": 1411.4,
+      "e2e_tps": 1265.0,
+      "prefill_tps": 2300.5,
+      "content_preview": "## Step 1: Daily revenue by widget type\n\n- Widget A: 47 × $14 = $658\n- Widget B: 63 × $19 = $1,197\n- Widget C: 29 × $31 = $899\n\n**Daily total:** 658 + 1,197 + 899 = **$2,754**\n\n## Step 2: Revenue over 18 days\n\n2,754 × 18 = 2,754 × 20 − 2,754 × 2 = 55,080 − 5,508 = **$49,572**\n\n## Step 3: Deduct 12% ",
+      "has_42373": true,
+      "has_needle": null
+    },
+    {
+      "id": "code_t0",
+      "prompt_tokens": 80,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 58.68,
+      "total_ms": 1044.7,
+      "decode_tps": 1038.5,
+      "e2e_tps": 980.2,
+      "prefill_tps": 1363.3,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t1",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 367.37,
+      "total_ms": 2149.76,
+      "decode_tps": 574.5,
+      "e2e_tps": 476.3,
+      "prefill_tps": 103.4,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t0",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 52.3,
+      "total_ms": 1771.96,
+      "decode_tps": 595.5,
+      "e2e_tps": 577.9,
+      "prefill_tps": 726.6,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "longctx_cold",
+      "prompt_tokens": 15260,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_ms": 312.78,
+      "total_ms": 993.43,
+      "decode_tps": 752.2,
+      "e2e_tps": 515.4,
+      "prefill_tps": 48787.8,
+      "content_preview": "**node_0314 — exact values**\n\n| Field | Value |\n|---|---|\n| secret_checksum | **948271** |\n| temp_c | **54** |\n| bw_gbs | **1662** |\n| (err_code) | 3 |\n| gpu | RTX_PRO_6000_SM120 |\n\n**Brief explanation**\n\n- The `secret_checksum=948271` is not present in the per-node telemetry lines; it is carried in",
+      "has_42373": null,
+      "has_needle": true
+    },
+    {
+      "id": "longctx_warm",
+      "prompt_tokens": 15329,
+      "cached_tokens": 15232,
+      "completion_tokens": 512,
+      "ttft_ms": 84.74,
+      "total_ms": 652.06,
+      "decode_tps": 902.5,
+      "e2e_tps": 785.2,
+      "prefill_tps": 1144.7,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    }
+  ],
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "sys_tps": 621.9,
+      "per_req_decode_tps": 719.3,
+      "ttft_avg_ms": 55.63,
+      "ttft_p95_ms": 55.63,
+      "wall_s": 0.412,
+      "errors": 0
+    },
+    {
+      "concurrency": 8,
+      "sys_tps": 2205.3,
+      "per_req_decode_tps": 476.0,
+      "ttft_avg_ms": 107.1,
+      "ttft_p95_ms": 108.19,
+      "wall_s": 0.929,
+      "errors": 0
+    },
+    {
+      "concurrency": 16,
+      "sys_tps": 3614.8,
+      "per_req_decode_tps": 377.3,
+      "ttft_avg_ms": 120.46,
+      "ttft_p95_ms": 121.54,
+      "wall_s": 1.133,
+      "errors": 0
+    },
+    {
+      "concurrency": 32,
+      "sys_tps": 5785.4,
+      "per_req_decode_tps": 290.4,
+      "ttft_avg_ms": 136.94,
+      "ttft_p95_ms": 138.75,
+      "wall_s": 1.416,
+      "errors": 0
+    },
+    {
+      "concurrency": 64,
+      "sys_tps": 1484.9,
+      "per_req_decode_tps": 48.0,
+      "ttft_avg_ms": 1880.08,
+      "ttft_p95_ms": 8901.07,
+      "wall_s": 11.034,
+      "errors": 0
+    }
+  ],
+  "server_meta": {
+    "max_mamba_cache_size": 1069,
+    "max_running_requests": 48,
+    "avail_mem_gb_after_init": 30.07,
+    "server_gen_tps_max": 7328.7
+  }
+}

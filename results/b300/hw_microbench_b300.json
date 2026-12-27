@@ -1,0 +1,177 @@
+{
+  "device": {
+    "name": "NVIDIA B300 SXM6 AC",
+    "sm_count": 148,
+    "compute_capability": "10.3",
+    "total_memory_gb": 287.421,
+    "l2_cache_mb": 126.5
+  },
+  "dram_bandwidth": {
+    "copy_2gib_ms": 0.6507,
+    "copy_bw_gbs": 6600.85,
+    "add_2gib_ms": 0.9168,
+    "add_bw_gbs": 7027.11
+  },
+  "pcie_bandwidth": {
+    "h2d_gbs": 55.55,
+    "d2h_gbs": 57.31
+  },
+  "ple_gather_8gib": {
+    "1": {
+      "lookups": 16,
+      "gpu_vram_us": 10.21,
+      "pinned_uva_us": 10.01,
+      "speedup": 0.98
+    },
+    "4": {
+      "lookups": 64,
+      "gpu_vram_us": 10.1,
+      "pinned_uva_us": 10.01,
+      "speedup": 0.99
+    },
+    "32": {
+      "lookups": 512,
+      "gpu_vram_us": 9.96,
+      "pinned_uva_us": 9.91,
+      "speedup": 0.99
+    },
+    "128": {
+      "lookups": 2048,
+      "gpu_vram_us": 9.48,
+      "pinned_uva_us": 10.32,
+      "speedup": 1.09
+    },
+    "384": {
+      "lookups": 6144,
+      "gpu_vram_us": 9.6,
+      "pinned_uva_us": 20.28,
+      "speedup": 2.11
+    },
+    "1024": {
+      "lookups": 16384,
+      "gpu_vram_us": 9.98,
+      "pinned_uva_us": 45.8,
+      "speedup": 4.59
+    }
+  },
+  "gemm_peak": {
+    "bf16_8192": {
+      "ms": 0.6299,
+      "tflops": 1745.44
+    },
+    "fp8_8192": {
+      "ms": 0.3527,
+      "tflops": 3117.8
+    }
+  },
+  "qwen4_bf16_shapes": {
+    "lm_head": {
+      "1": {
+        "us": 150.57,
+        "eff_bw_gbs": 6758.2,
+        "tflops": 6.75
+      },
+      "4": {
+        "us": 151.55,
+        "eff_bw_gbs": 6724.5,
+        "tflops": 26.85
+      },
+      "32": {
+        "us": 158.85,
+        "eff_bw_gbs": 6503.9,
+        "tflops": 204.9
+      },
+      "128": {
+        "us": 172.78,
+        "eff_bw_gbs": 6257.7,
+        "tflops": 753.5
+      },
+      "384": {
+        "us": 274.34,
+        "eff_bw_gbs": 4408.4,
+        "tflops": 1423.68
+      }
+    },
+    "gdn_qkvz": {
+      "1": {
+        "us": 11.88,
+        "eff_bw_gbs": 4239.9,
+        "tflops": 4.24
+      },
+      "4": {
+        "us": 11.38,
+        "eff_bw_gbs": 4433.2,
+        "tflops": 17.69
+      },
+      "32": {
+        "us": 11.98,
+        "eff_bw_gbs": 4279.4,
+        "tflops": 134.49
+      },
+      "128": {
+        "us": 11.15,
+        "eff_bw_gbs": 4841.8,
+        "tflops": 577.63
+      },
+      "384": {
+        "us": 23.05,
+        "eff_bw_gbs": 2661.5,
+        "tflops": 838.58
+      }
+    },
+    "qsa_qkv_idx": {
+      "1": {
+        "us": 12.88,
+        "eff_bw_gbs": 3136.9,
+        "tflops": 3.14
+      },
+      "4": {
+        "us": 10.98,
+        "eff_bw_gbs": 3685.1,
+        "tflops": 14.71
+      },
+      "32": {
+        "us": 12.06,
+        "eff_bw_gbs": 3410.0,
+        "tflops": 107.1
+      },
+      "128": {
+        "us": 11.07,
+        "eff_bw_gbs": 3923.7,
+        "tflops": 466.98
+      },
+      "384": {
+        "us": 22.44,
+        "eff_bw_gbs": 2206.1,
+        "tflops": 690.73
+      }
+    },
+    "attn_out": {
+      "1": {
+        "us": 14.28,
+        "eff_bw_gbs": 1176.1,
+        "tflops": 1.18
+      },
+      "4": {
+        "us": 14.41,
+        "eff_bw_gbs": 1167.4,
+        "tflops": 4.66
+      },
+      "32": {
+        "us": 14.18,
+        "eff_bw_gbs": 1210.6,
+        "tflops": 37.85
+      },
+      "128": {
+        "us": 11.06,
+        "eff_bw_gbs": 1659.1,
+        "tflops": 194.16
+      },
+      "384": {
+        "us": 11.08,
+        "eff_bw_gbs": 1940.8,
+        "tflops": 581.68
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "tag": "A2_nvfp4_dflash2_gpuple_tritongdn",
+  "timestamp": "2026-12-27 11:45:28",
+  "avg_decode_tps": 840.4,
+  "avg_e2e_tps": 725.5,
+  "ab_results": [
+    {
+      "id": "math_t0",
+      "prompt_tokens": 139,
+      "cached_tokens": 0,
+      "completion_tokens": 635,
+      "ttft_ms": 56.9,
+      "total_ms": 532.17,
+      "decode_tps": 1336.1,
+      "e2e_tps": 1193.2,
+      "prefill_tps": 2442.9,
+      "content_preview": "## Step 1: Daily revenue by widget type\n\n- Widget A: 47 × $14 = $658\n- Widget B: 63 × $19 = $1,197\n- Widget C: 29 × $31 = $899\n\n**Daily total:** 658 + 1,197 + 899 = **$2,754**\n\n## Step 2: Revenue over 18 days\n\n2,754 × 18 = 2,754 × 20 − 2,754 × 2 = 55,080 − 5,508 = **$49,572**\n\n## Step 3: Deduct 12% ",
+      "has_42373": true,
+      "has_needle": null
+    },
+    {
+      "id": "code_t0",
+      "prompt_tokens": 80,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 55.72,
+      "total_ms": 1299.82,
+      "decode_tps": 823.1,
+      "e2e_tps": 787.8,
+      "prefill_tps": 1435.8,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t1",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 369.17,
+      "total_ms": 1737.31,
+      "decode_tps": 748.5,
+      "e2e_tps": 589.4,
+      "prefill_tps": 102.9,
+      "content_preview": "# 鹈鹕骑自行车 SVG 动画\n\n下面是一个完整的 HTML 文件,使用 SVG 绘制了一只鹈鹕骑自行车的 2D 动画,包含车轮旋转、脚踏板转动、翅膀扇动、背景云朵和地面滚动等效果:\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\">\n<title>鹈鹕骑自行车动画</title>\n<style>\n  body {\n    margin: 0;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    ",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t0",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 50.4,
+      "total_ms": 1958.68,
+      "decode_tps": 536.6,
+      "e2e_tps": 522.8,
+      "prefill_tps": 754.0,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "longctx_cold",
+      "prompt_tokens": 15260,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_ms": 322.71,
+      "total_ms": 1017.26,
+      "decode_tps": 737.2,
+      "e2e_tps": 503.3,
+      "prefill_tps": 47287.2,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": false
+    },
+    {
+      "id": "longctx_warm",
+      "prompt_tokens": 15329,
+      "cached_tokens": 15232,
+      "completion_tokens": 512,
+      "ttft_ms": 81.91,
+      "total_ms": 676.75,
+      "decode_tps": 860.7,
+      "e2e_tps": 756.6,
+      "prefill_tps": 1184.3,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    }
+  ],
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "sys_tps": 545.6,
+      "per_req_decode_tps": 616.5,
+      "ttft_avg_ms": 53.9,
+      "ttft_p95_ms": 53.9,
+      "wall_s": 0.469,
+      "errors": 0
+    },
+    {
+      "concurrency": 8,
+      "sys_tps": 2154.9,
+      "per_req_decode_tps": 472.4,
+      "ttft_avg_ms": 108.58,
+      "ttft_p95_ms": 109.69,
+      "wall_s": 0.95,
+      "errors": 0
+    },
+    {
+      "concurrency": 32,
+      "sys_tps": 5349.9,
+      "per_req_decode_tps": 274.1,
+      "ttft_avg_ms": 139.86,
+      "ttft_p95_ms": 141.7,
+      "wall_s": 1.531,
+      "errors": 0
+    }
+  ],
+  "server_meta": {
+    "max_mamba_cache_size": 545,
+    "max_running_requests": 48,
+    "avail_mem_gb_after_init": 29.91,
+    "server_gen_tps_max": 6565.9
+  }
+}
