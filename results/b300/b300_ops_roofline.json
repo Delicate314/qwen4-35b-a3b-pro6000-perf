@@ -1,0 +1,431 @@
+{
+  "device": "_CudaDeviceProperties(name='NVIDIA B300 SXM6 AC', major=10, minor=3, total_memory=274106MB, multi_processor_count=148, uuid=a41bc2e4-c14d-2fc0-6be6-c712f9f755a5, pci_bus_id=26, pci_device_id=0, pci_domain_id=0, L2_cache_size=126MB)",
+  "peaks": {
+    "stream_copy_gbs": 6546.0,
+    "stream_add_gbs": 6967.7,
+    "bf16_8192_tflops": 1727.3,
+    "fp8_8192_tflops": 3359.0,
+    "nvfp4_8192_trtllm_err": "Check failed: (b_scale.IsContiguous()) is false: b_scale must be contiguous",
+    "nvfp4_8192_cutlass_err": "Check failed: (mat2Scale.IsContiguous()) is false: mat2Scale must be contiguous",
+    "nvfp4_8192_cute-dsl_tflops": 4962.0,
+    "bf16_16384_tflops": 1522.1,
+    "fp8_16384_tflops": 2851.4,
+    "nvfp4_16384_trtllm_err": "Check failed: (b_scale.IsContiguous()) is false: b_scale must be contiguous",
+    "nvfp4_16384_cutlass_err": "Check failed: (mat2Scale.IsContiguous()) is false: mat2Scale must be contiguous",
+    "nvfp4_16384_cute-dsl_tflops": 5186.7
+  },
+  "dense_bf16": {
+    "lm_head": {
+      "1": {
+        "cold_us": 170.99,
+        "warm_us": 163.37,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 5951.3,
+        "cold_bw_pct_8tb": 74.4,
+        "cold_tflops": 5.9,
+        "warm_tflops": 6.2,
+        "mfu_pct_2250": 0.3
+      },
+      "8": {
+        "cold_us": 176.1,
+        "warm_us": 172.94,
+        "ai_flop_per_byte": 8.0,
+        "cold_bw_gbs": 5798.6,
+        "cold_bw_pct_8tb": 72.5,
+        "cold_tflops": 46.2,
+        "warm_tflops": 47.1,
+        "mfu_pct_2250": 2.1
+      },
+      "64": {
+        "cold_us": 191.49,
+        "warm_us": 187.35,
+        "ai_flop_per_byte": 62.0,
+        "cold_bw_gbs": 5478.9,
+        "cold_bw_pct_8tb": 68.5,
+        "cold_tflops": 339.9,
+        "warm_tflops": 347.5,
+        "mfu_pct_2250": 15.4
+      },
+      "256": {
+        "cold_us": 238.89,
+        "warm_us": 218.69,
+        "ai_flop_per_byte": 227.3,
+        "cold_bw_gbs": 4794.4,
+        "cold_bw_pct_8tb": 59.9,
+        "cold_tflops": 1090.0,
+        "warm_tflops": 1190.6,
+        "mfu_pct_2250": 52.9
+      },
+      "1024": {
+        "cold_us": 633.43,
+        "warm_us": 640.87,
+        "ai_flop_per_byte": 680.8,
+        "cold_bw_gbs": 2415.2,
+        "cold_bw_pct_8tb": 30.2,
+        "cold_tflops": 1644.3,
+        "warm_tflops": 1625.2,
+        "mfu_pct_2250": 72.2
+      }
+    },
+    "gdn_qkvz": {
+      "1": {
+        "cold_us": 18.69,
+        "warm_us": 19.6,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 2694.0,
+        "cold_bw_pct_8tb": 33.7,
+        "cold_tflops": 2.7,
+        "warm_tflops": 2.6,
+        "mfu_pct_2250": 0.1
+      },
+      "8": {
+        "cold_us": 18.57,
+        "warm_us": 19.31,
+        "ai_flop_per_byte": 8.0,
+        "cold_bw_gbs": 2723.4,
+        "cold_bw_pct_8tb": 34.0,
+        "cold_tflops": 21.7,
+        "warm_tflops": 20.8,
+        "mfu_pct_2250": 0.9
+      },
+      "64": {
+        "cold_us": 19.44,
+        "warm_us": 21.75,
+        "ai_flop_per_byte": 61.7,
+        "cold_bw_gbs": 2683.8,
+        "cold_bw_pct_8tb": 33.5,
+        "cold_tflops": 165.7,
+        "warm_tflops": 148.1,
+        "mfu_pct_2250": 6.6
+      },
+      "256": {
+        "cold_us": 21.46,
+        "warm_us": 26.08,
+        "ai_flop_per_byte": 223.4,
+        "cold_bw_gbs": 2686.9,
+        "cold_bw_pct_8tb": 33.6,
+        "cold_tflops": 600.3,
+        "warm_tflops": 494.1,
+        "mfu_pct_2250": 22.0
+      },
+      "1024": {
+        "cold_us": 54.24,
+        "warm_us": 65.47,
+        "ai_flop_per_byte": 646.7,
+        "cold_bw_gbs": 1469.2,
+        "cold_bw_pct_8tb": 18.4,
+        "cold_tflops": 950.2,
+        "warm_tflops": 787.2,
+        "mfu_pct_2250": 35.0
+      },
+      "4096": {
+        "cold_us": 167.71,
+        "warm_us": 174.63,
+        "ai_flop_per_byte": 1228.8,
+        "cold_bw_gbs": 1000.4,
+        "cold_bw_pct_8tb": 12.5,
+        "cold_tflops": 1229.2,
+        "warm_tflops": 1180.5,
+        "mfu_pct_2250": 52.5
+      },
+      "8192": {
+        "cold_us": 317.06,
+        "warm_us": 321.27,
+        "ai_flop_per_byte": 1445.6,
+        "cold_bw_gbs": 899.5,
+        "cold_bw_pct_8tb": 11.2,
+        "cold_tflops": 1300.4,
+        "warm_tflops": 1283.4,
+        "mfu_pct_2250": 57.0
+      }
+    },
+    "qsa_qkv": {
+      "1": {
+        "cold_us": 15.37,
+        "warm_us": 19.84,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 2185.1,
+        "cold_bw_pct_8tb": 27.3,
+        "cold_tflops": 2.2,
+        "warm_tflops": 1.7,
+        "mfu_pct_2250": 0.1
+      },
+      "8": {
+        "cold_us": 15.36,
+        "warm_us": 19.45,
+        "ai_flop_per_byte": 8.0,
+        "cold_bw_gbs": 2195.6,
+        "cold_bw_pct_8tb": 27.4,
+        "cold_tflops": 17.5,
+        "warm_tflops": 13.8,
+        "mfu_pct_2250": 0.6
+      },
+      "64": {
+        "cold_us": 15.28,
+        "warm_us": 20.18,
+        "ai_flop_per_byte": 61.6,
+        "cold_bw_gbs": 2281.8,
+        "cold_bw_pct_8tb": 28.5,
+        "cold_tflops": 140.5,
+        "warm_tflops": 106.4,
+        "mfu_pct_2250": 4.7
+      },
+      "256": {
+        "cold_us": 17.35,
+        "warm_us": 23.58,
+        "ai_flop_per_byte": 221.4,
+        "cold_bw_gbs": 2236.6,
+        "cold_bw_pct_8tb": 28.0,
+        "cold_tflops": 495.2,
+        "warm_tflops": 364.3,
+        "mfu_pct_2250": 16.2
+      },
+      "1024": {
+        "cold_us": 39.38,
+        "warm_us": 44.5,
+        "ai_flop_per_byte": 630.2,
+        "cold_bw_gbs": 1384.8,
+        "cold_bw_pct_8tb": 17.3,
+        "cold_tflops": 872.6,
+        "warm_tflops": 772.1,
+        "mfu_pct_2250": 34.3
+      },
+      "4096": {
+        "cold_us": 103.4,
+        "warm_us": 108.76,
+        "ai_flop_per_byte": 1170.3,
+        "cold_bw_gbs": 1135.8,
+        "cold_bw_pct_8tb": 14.2,
+        "cold_tflops": 1329.2,
+        "warm_tflops": 1263.7,
+        "mfu_pct_2250": 56.2
+      },
+      "8192": {
+        "cold_us": 182.76,
+        "warm_us": 174.65,
+        "ai_flop_per_byte": 1365.3,
+        "cold_bw_gbs": 1101.6,
+        "cold_bw_pct_8tb": 13.8,
+        "cold_tflops": 1504.1,
+        "warm_tflops": 1573.8,
+        "mfu_pct_2250": 69.9
+      }
+    },
+    "attn_out": {
+      "1": {
+        "cold_us": 67.43,
+        "warm_us": 74.99,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 249.0,
+        "cold_bw_pct_8tb": 3.1,
+        "cold_tflops": 0.2,
+        "warm_tflops": 0.2,
+        "mfu_pct_2250": 0.0
+      },
+      "8": {
+        "cold_us": 13.54,
+        "warm_us": 23.96,
+        "ai_flop_per_byte": 8.0,
+        "cold_bw_gbs": 1246.2,
+        "cold_bw_pct_8tb": 15.6,
+        "cold_tflops": 9.9,
+        "warm_tflops": 5.6,
+        "mfu_pct_2250": 0.2
+      },
+      "64": {
+        "cold_us": 13.9,
+        "warm_us": 22.81,
+        "ai_flop_per_byte": 61.1,
+        "cold_bw_gbs": 1263.9,
+        "cold_bw_pct_8tb": 15.8,
+        "cold_tflops": 77.3,
+        "warm_tflops": 47.1,
+        "mfu_pct_2250": 2.1
+      },
+      "256": {
+        "cold_us": 13.7,
+        "warm_us": 19.43,
+        "ai_flop_per_byte": 215.6,
+        "cold_bw_gbs": 1453.8,
+        "cold_bw_pct_8tb": 18.2,
+        "cold_tflops": 313.4,
+        "warm_tflops": 221.0,
+        "mfu_pct_2250": 9.8
+      },
+      "1024": {
+        "cold_us": 19.45,
+        "warm_us": 25.28,
+        "ai_flop_per_byte": 585.1,
+        "cold_bw_gbs": 1509.5,
+        "cold_bw_pct_8tb": 18.9,
+        "cold_tflops": 883.3,
+        "warm_tflops": 679.5,
+        "mfu_pct_2250": 30.2
+      },
+      "4096": {
+        "cold_us": 50.12,
+        "warm_us": 54.58,
+        "ai_flop_per_byte": 1024.0,
+        "cold_bw_gbs": 1339.0,
+        "cold_bw_pct_8tb": 16.7,
+        "cold_tflops": 1371.1,
+        "warm_tflops": 1259.0,
+        "mfu_pct_2250": 56.0
+      },
+      "8192": {
+        "cold_us": 91.11,
+        "warm_us": 95.1,
+        "ai_flop_per_byte": 1170.3,
+        "cold_bw_gbs": 1288.9,
+        "cold_bw_pct_8tb": 16.1,
+        "cold_tflops": 1508.4,
+        "warm_tflops": 1445.1,
+        "mfu_pct_2250": 64.2
+      }
+    },
+    "shared_gate_up": {
+      "1": {
+        "cold_us": 11.27,
+        "warm_us": 19.42,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 1117.5,
+        "cold_bw_pct_8tb": 14.0,
+        "cold_tflops": 1.1,
+        "warm_tflops": 0.6,
+        "mfu_pct_2250": 0.0
+      },
+      "8": {
+        "cold_us": 11.25,
+        "warm_us": 19.36,
+        "ai_flop_per_byte": 7.9,
+        "cold_bw_gbs": 1125.4,
+        "cold_bw_pct_8tb": 14.1,
+        "cold_tflops": 8.9,
+        "warm_tflops": 5.2,
+        "mfu_pct_2250": 0.2
+      },
+      "64": {
+        "cold_us": 11.28,
+        "warm_us": 19.27,
+        "ai_flop_per_byte": 60.8,
+        "cold_bw_gbs": 1173.9,
+        "cold_bw_pct_8tb": 14.7,
+        "cold_tflops": 71.4,
+        "warm_tflops": 41.8,
+        "mfu_pct_2250": 1.9
+      },
+      "256": {
+        "cold_us": 11.26,
+        "warm_us": 19.76,
+        "ai_flop_per_byte": 211.9,
+        "cold_bw_gbs": 1350.8,
+        "cold_bw_pct_8tb": 16.9,
+        "cold_tflops": 286.2,
+        "warm_tflops": 163.0,
+        "mfu_pct_2250": 7.2
+      },
+      "1024": {
+        "cold_us": 15.43,
+        "warm_us": 23.1,
+        "ai_flop_per_byte": 558.5,
+        "cold_bw_gbs": 1494.9,
+        "cold_bw_pct_8tb": 18.7,
+        "cold_tflops": 834.9,
+        "warm_tflops": 557.9,
+        "mfu_pct_2250": 24.8
+      },
+      "4096": {
+        "cold_us": 39.9,
+        "warm_us": 45.71,
+        "ai_flop_per_byte": 945.2,
+        "cold_bw_gbs": 1366.6,
+        "cold_bw_pct_8tb": 17.1,
+        "cold_tflops": 1291.8,
+        "warm_tflops": 1127.6,
+        "mfu_pct_2250": 50.1
+      },
+      "8192": {
+        "cold_us": 64.49,
+        "warm_us": 71.11,
+        "ai_flop_per_byte": 1068.5,
+        "cold_bw_gbs": 1496.0,
+        "cold_bw_pct_8tb": 18.7,
+        "cold_tflops": 1598.5,
+        "warm_tflops": 1449.5,
+        "mfu_pct_2250": 64.4
+      }
+    },
+    "shared_down": {
+      "1": {
+        "cold_us": 90.27,
+        "warm_us": 26.6,
+        "ai_flop_per_byte": 1.0,
+        "cold_bw_gbs": 69.8,
+        "cold_bw_pct_8tb": 0.9,
+        "cold_tflops": 0.1,
+        "warm_tflops": 0.2,
+        "mfu_pct_2250": 0.0
+      },
+      "8": {
+        "cold_us": 11.23,
+        "warm_us": 19.52,
+        "ai_flop_per_byte": 7.9,
+        "cold_bw_gbs": 565.5,
+        "cold_bw_pct_8tb": 7.1,
+        "cold_tflops": 4.5,
+        "warm_tflops": 2.6,
+        "mfu_pct_2250": 0.1
+      },
+      "64": {
+        "cold_us": 9.3,
+        "warm_us": 19.72,
+        "ai_flop_per_byte": 59.7,
+        "cold_bw_gbs": 725.5,
+        "cold_bw_pct_8tb": 9.1,
+        "cold_tflops": 43.3,
+        "warm_tflops": 20.4,
+        "mfu_pct_2250": 0.9
+      },
+      "256": {
+        "cold_us": 10.23,
+        "warm_us": 19.47,
+        "ai_flop_per_byte": 198.2,
+        "cold_bw_gbs": 794.0,
+        "cold_bw_pct_8tb": 9.9,
+        "cold_tflops": 157.4,
+        "warm_tflops": 82.7,
+        "mfu_pct_2250": 3.7
+      },
+      "1024": {
+        "cold_us": 13.28,
+        "warm_us": 19.66,
+        "ai_flop_per_byte": 472.6,
+        "cold_bw_gbs": 1026.3,
+        "cold_bw_pct_8tb": 12.8,
+        "cold_tflops": 485.0,
+        "warm_tflops": 327.8,
+        "mfu_pct_2250": 14.6
+      },
+      "4096": {
+        "cold_us": 23.61,
+        "warm_us": 30.21,
+        "ai_flop_per_byte": 722.8,
+        "cold_bw_gbs": 1510.1,
+        "cold_bw_pct_8tb": 18.9,
+        "cold_tflops": 1091.6,
+        "warm_tflops": 852.9,
+        "mfu_pct_2250": 37.9
+      },
+      "8192": {
+        "cold_us": 39.95,
+        "warm_us": 44.53,
+        "ai_flop_per_byte": 792.8,
+        "cold_bw_gbs": 1627.1,
+        "cold_bw_pct_8tb": 20.3,
+        "cold_tflops": 1290.0,
+        "warm_tflops": 1157.3,
+        "mfu_pct_2250": 51.4
+      }
+    }
+  }
+}
