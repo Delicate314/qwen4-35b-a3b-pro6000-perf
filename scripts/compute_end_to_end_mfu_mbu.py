@@ -289,6 +289,21 @@ decode_rows = [
     decode_metrics("B300 Opt (O3b ReplaySSM) C=256 Wall", "b300",    "nvfp4", 256, 16699.8,"dflash2", step_ms=36.85, acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
     decode_metrics("B300 Opt (O3b ReplaySSM) C=256 Peak", "b300",    "nvfp4", 256, 18206.2,"dflash2", step_ms=36.85, acc_len=4.06, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
 
+    # B300 Native FlashInfer MegaMoE (O7: world_size=1 MoEEpMegaLayer + ReplaySSM + QSA Patch)
+    decode_metrics("B300 MegaMoE (O7) C=1",                "b300",    "nvfp4", 1,    433.2, "dflash2", step_ms=None,  acc_len=3.52, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 MegaMoE (O7) C=32 Wall",         "b300",    "nvfp4", 32,  5822.9, "dflash2", step_ms=None,  acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 MegaMoE (O7) C=128 Wall",        "b300",    "nvfp4", 128, 12066.4,"dflash2", step_ms=None,  acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 MegaMoE (O7) C=128 Peak",        "b300",    "nvfp4", 128, 16554.0,"dflash2", step_ms=None,  acc_len=4.03, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+
+    # B300 Hybrid Dual-Path Fused NVFP4 MoE + 16K AutoTuner (O8 / O8b Champion, MIN_TOKENS=4096)
+    decode_metrics("B300 Opt (O8/O8b Hybrid) C=1",        "b300",    "nvfp4", 1,    878.8, "dflash2", step_ms=4.39,  acc_len=3.86, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8/O8b Hybrid) C=1 Math",   "b300",    "nvfp4", 1,   1440.8, "dflash2", step_ms=4.39,  acc_len=6.33, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8 Hybrid) C=32 Wall",      "b300",    "nvfp4", 32,  7147.5, "dflash2", step_ms=10.89, acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8/O8b Hybrid) C=128 Wall", "b300",    "nvfp4", 128, 13574.2,"dflash2", step_ms=22.47, acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8/O8b Hybrid) C=128 Peak", "b300",    "nvfp4", 128, 18157.5,"dflash2", step_ms=22.47, acc_len=4.08, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8b Hybrid) C=256 Wall",    "b300",    "nvfp4", 256, 16455.7,"dflash2", step_ms=36.85, acc_len=3.50, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+    decode_metrics("B300 Opt (O8b Hybrid) C=256 Peak",    "b300",    "nvfp4", 256, 23445.0,"dflash2", step_ms=36.85, acc_len=3.62, ssm_dtype="bf16", ssm_mult=2, kv_gather_waste_mult=1.1),
+
     # B300 Lossless FP8 reference
     decode_metrics("B300 FP8 Lossless (B5) C=128 Peak",   "b300",    "fp8",   128, 10790.2,"dflash2", step_ms=48.4,  acc_len=4.08, ssm_dtype="bf16", ssm_mult=9, kv_gather_waste_mult=3.5),
 ]
@@ -297,9 +312,11 @@ prefill_rows = [
     prefill_metrics("PRO6000 FP8 91K Cold (E2E)",              "pro6000", "fp8",   91058, 11500.0, n_chunks=12),
     prefill_metrics("PRO6000 NVFP4 15.3K Cold (E2E)",          "pro6000", "nvfp4", 15260,   900.0, n_chunks=2),
     prefill_metrics("B300 Baseline (A9) 15.3K E2E TTFT",       "b300",    "nvfp4", 15260,   291.3, n_chunks=2),
-    prefill_metrics("B300 Opt (O3) 15.3K E2E TTFT",            "b300",    "nvfp4", 15260,   267.4, n_chunks=1),
+    prefill_metrics("B300 MegaMoE (O7) 15.3K E2E TTFT",        "b300",    "nvfp4", 15260,   293.0, n_chunks=1),
+    prefill_metrics("B300 Opt (O3/O8) 15.3K E2E TTFT",         "b300",    "nvfp4", 15260,   267.4, n_chunks=1),
     prefill_metrics("B300 Baseline (A9) 14.5K Pure GPU Busy",  "b300",    "nvfp4", 14503,   174.3, n_chunks=2, qsa_ms=48.17, moe_ms=17.13),
     prefill_metrics("B300 Opt (O3b) 14.5K Pure GPU Busy",      "b300",    "nvfp4", 14503,   154.6, n_chunks=1, qsa_ms=35.49, moe_ms=14.99),
+    prefill_metrics("B300 Opt (O8 Hybrid) 14.5K Pure GPU Busy","b300",    "nvfp4", 14503,   147.3, n_chunks=1, qsa_ms=35.71, moe_ms=11.07),
     prefill_metrics("B300 FP8 (B5) 15.3K E2E TTFT",            "b300",    "fp8",   15260,   314.0, n_chunks=2),
 ]
 

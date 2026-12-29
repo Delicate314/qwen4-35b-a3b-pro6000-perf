@@ -1,23 +1,31 @@
 #!/bin/bash
-# Champion NVIDIA B300 SXM6 AC (275 GB HBM3e, SM103) Launcher (O3b — ReplaySSM + QSA TMA Bitmask Prefill + _compact_kv Early-Exit + MR=256)
+# Champion NVIDIA B300 SXM6 AC (275 GB HBM3e, SM103) Launcher
+# Config: O8b — Hybrid Dual-Path Fused NVFP4 MoE (MIN_TOKENS=4096) + 16K Extend AutoTuner
+#         + ReplaySSM Speculative Ring + QSA TMA Bitmask Prefill + _compact_kv Early-Exit + MR=256 (Strict BF16 KV)
 # Hardware: 1x NVIDIA B300 SXM6 AC (SM103 / Blackwell Ultra, 275 GB HBM3e, 7.03 TB/s measured BW)
-# Recommended SGLang kernel patch: configs/patches/sglang_b300_qsa_opt.patch
+# Required SGLang kernel patches (on top of sglang main 17ca0507):
+#   1. configs/patches/sglang_b300_qsa_opt.patch
+#   2. configs/patches/sglang_b300_hybrid_megamoe_opt.patch
 # Key Optimizations over A9 Baseline:
-#   1. ReplaySSM Speculative Ring (`--enable-linear-replayssm-spec --linear-attn-verify-backend triton`):
-#      Eliminates 9x BF16 GDN intermediate SSM state writes + _fused_mamba_state_scatter (9.10 -> 3.98 ms/step @ C=128, -56%)
-#      and frees 30.23 GB of intermediate_ssm_state_cache (only 49% Mamba pool used even at C=256!).
-#   2. QSA Kernel Patch (`configs/patches/sglang_b300_qsa_opt.patch`):
-#      - Blackwell zero-copy TMA Bitmask Block-Sparse Prefill: cuts 14.5K QSA prefill 48.17 -> 35.49 ms (-26.3%)
-#      - _compact_kv visible_page_size early-exit: cuts C=128 KV gather 6.54 -> 1.19 ms/step (-81.8%, 5.48x faster)
-#   3. Single-Chunk 16K Prefill (`--chunked-prefill-size 16384 --max-prefill-tokens 32768`):
-#      Halves MoE weight reloads on 15K prompts (44.5 -> 23.1 GB) and boosts NVFP4 MoE Prefill MFU 25.3% -> 29.0% (+14.3%).
-#   4. MR=256 / CG=256 Scaling (`--mem-fraction-static 0.78`):
-#      Unlocks C=256 CUDA-graphed serving (16,700 tok/s wall / 18,206 tok/s server peak, 100.5 tok/s/user, 0 errors).
-#   5. Strict BF16 KV cache (beats fp4_e4m3_block16 by 2.0x @ C=1, 1.77x @ 15K Prefill, 1.42x @ C=128 with zero KV quant loss).
-# Performance (1x B300, VM-local, verified exact on math_t0 & 15K NIAH):
-#   - C=1: 746.7 tok/s sweep (math_t0 1,434.3 tok/s, 6-task mean 850.6–875.9 tok/s)
-#   - 15.3K Cold Prefill: 267.4–272.9 ms E2E TTFT | 154.6 ms pure GPU busy (93.8K tok/s, 19.9% mixed / 25.5% BF16-eq MFU)
-#   - Concurrency (Wall): C=32 6,633 (+15%) | C=96 12,302 (+33%) | C=128 13,602 (+30%, peak 16,438) | C=256 16,700 (+60%, peak 18,206 tok/s)
+#   1. Single-GPU Hybrid Dual-Path Fused NVFP4 MoE (`SGLANG_B300_HYBRID_NOSWAP_MOE=1`, `MIN_TOKENS=4096`) + `SGLANG_FLASHINFER_AUTOTUNE_EXTEND=1`:
+#      - Routes Decode (M < 4096, C=1..256) to AutoTuned swap_ab=True (12.5us @ M=8, 90.6us @ M=2048).
+#      - Routes Prefill (M >= 4096) to swap_ab=False + FusedAct + FusedFinalize, eliminating standalone moe_finalize
+#        and slashing 14.5K 40L NVFP4 MoE core 18.53 -> 11.07 ms (-40.3%, 1.67x faster; 39.1% Spec / 50.9% Emp NVFP4 MFU!).
+#      - Outperforms single-GPU FlashInfer MoEEpMegaLayer (O7) by 1.65x @ C=1, 1.15-1.23x @ C=32..128, and 3.94x @ 14.5K Prefill.
+#   2. ReplaySSM Speculative Ring (`--enable-linear-replayssm-spec --linear-attn-verify-backend triton`):
+#      Eliminates 9x BF16 GDN intermediate SSM state writes + scatter (9.10 -> 3.98 ms/step @ C=128, -56%)
+#      and frees 30.23 GB of intermediate_ssm_state_cache.
+#   3. QSA Kernel Patch (`sglang_b300_qsa_opt.patch`):
+#      - Blackwell zero-copy TMA Bitmask Block-Sparse Prefill: cuts 14.5K QSA prefill 48.17 -> 35.49-35.71 ms (-26%).
+#      - _compact_kv visible_page_size early-exit: cuts C=128 KV gather 6.54 -> 1.19 ms/step (-81.8%, 5.48x).
+#   4. Single-Chunk 16K Prefill + MR=256 / CG=256 (`--mem-fraction-static 0.68`, ~2.74M BF16 KV tokens free):
+#      Leaves 61 GB headroom for 16384-token extend autotuning while unlocking C=256 CUDA-graphed serving.
+# Verified Performance (1x B300, VM-local, exact on math_t0=42,373 & 15K NIAH=948271):
+#   - C=1: 878.8 tok/s 6-task mean (math_t0 1,421-1,441, longctx_warm 1,132 tok/s; 4.39ms GPU busy/step)
+#   - 14.5K-15.3K Cold Prefill: 147.3 ms pure GPU busy (98.5K tok/s, 20.8% mixed / 27.1% emp / 26.7% BF16-eq MFU; MoE 39.1% Spec / 50.9% Emp MFU)
+#   - Concurrency (Wall / Peak):
+#       C=32:  6,773-7,148 (+24% vs A9) | C=64:  9,586-9,854 (+23% vs A9) | C=128: 13,574 wall / 18,158 peak
+#       C=192: 15,093 wall / 21,391 peak | C=256: 16,456 wall / 23,445 tok/s server peak (+86.6% vs A9!, 0 errors)
 set -euo pipefail
 
 WORK="${WORK:-/root/xxsyang/qwen4_b300_perf}"
@@ -32,6 +40,9 @@ export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export SGLANG_CACHE_DIR="${WORK}/.cache/sglang"
 export FLASHINFER_WORKSPACE_BASE="${WORK}/.cache/flashinfer"
 export TRITON_CACHE_DIR="${WORK}/.cache/triton"
+export SGLANG_B300_HYBRID_NOSWAP_MOE=1
+export SGLANG_B300_HYBRID_NOSWAP_MOE_MIN_TOKENS=4096
+export SGLANG_FLASHINFER_AUTOTUNE_EXTEND=1
 
 exec "${VENV}/bin/python" -m sglang.launch_server \
   --model-path "${MODEL_PATH}" \
@@ -61,6 +72,6 @@ exec "${VENV}/bin/python" -m sglang.launch_server \
   --speculative-use-block-verification \
   --chunked-prefill-size 16384 \
   --max-prefill-tokens 32768 \
-  --mem-fraction-static 0.78 \
+  --mem-fraction-static 0.68 \
   --cuda-graph-max-bs-decode 256 \
   --max-running-requests 256

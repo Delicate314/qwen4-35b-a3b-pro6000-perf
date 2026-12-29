@@ -1,0 +1,211 @@
+diff --git a/python/sglang/srt/arg_groups/moe_hook.py b/python/sglang/srt/arg_groups/moe_hook.py
+index 41237da6..a9d93816 100644
+--- a/python/sglang/srt/arg_groups/moe_hook.py
++++ b/python/sglang/srt/arg_groups/moe_hook.py
+@@ -395,6 +395,8 @@ def validate_flashinfer_megamoe_model(server_args: Any) -> None:
+         "NemotronHPuzzleForCausalLM",
+         "Qwen2MoeForCausalLM",
+         "Qwen3MoeForCausalLM",
++        "Qwen4MoeForConditionalGeneration",
++        "Qwen4ExpForConditionalGeneration",
+         "KimiK3ForConditionalGeneration",
+         "KimiK3LinearForCausalLM",
+     )
+@@ -409,7 +411,7 @@ def validate_flashinfer_megamoe_model(server_args: Any) -> None:
+ 
+     quantization = resolved_view(server_args).quantization
+     supports_megamoe_quantization = (
+-        quantization in ("mxfp8", "modelopt_fp4")
++        quantization in ("mxfp8", "modelopt_fp4", "modelopt_mixed")
+         or (
+             quantization == "nvfp4_online"
+             and envs.SGLANG_FLASHINFER_CUTEDSL_NVFP4_W4A16.get()
+@@ -428,7 +430,7 @@ def validate_flashinfer_megamoe_model(server_args: Any) -> None:
+     # These are the configs whose MoE layers build ModelOptNvFp4FusedMoEMethod
+     # or its nvfp4_online subclass, the only path with a decode workspace.
+     uses_modelopt_nvfp4_moe = (
+-        quantization in ("modelopt_fp4", "nvfp4_online")
++        quantization in ("modelopt_fp4", "modelopt_mixed", "nvfp4_online")
+         or model_config.nvfp4_moe_meta is not None
+     )
+     if (
+@@ -511,7 +513,7 @@ def validate_flashinfer_megamoe_sm120(server_args: Any) -> None:
+     cfg = resolving_view(server_args)
+     model_config = model_config_of(server_args)
+     if (
+-        resolved_view(server_args).quantization in ("mxfp8", "modelopt_fp4")
++        resolved_view(server_args).quantization in ("mxfp8", "modelopt_fp4", "modelopt_mixed")
+         or not model_config.is_fp4_experts
+     ):
+         raise ValueError(
+@@ -729,7 +731,7 @@ def handle_a2a_moe(server_args: Any):
+                 raise ValueError(
+                     "FlashInfer MegaMOE NVFP4 W4A16 requires --dtype bfloat16."
+                 )
+-        assert attn_dp_enabled_of(cfg) and cfg.attn_dp_size == cfg.tp_size, (
++        assert cfg.tp_size == 1 or (attn_dp_enabled_of(cfg) and cfg.attn_dp_size == cfg.tp_size), (
+             "FlashInfer MegaMOE is only supported with --attn-dp-size equal to --tp-size"
+         )
+         if resolved_view(server_args).moe_runner_backend == "auto":
+diff --git a/python/sglang/srt/layers/moe/moe_runner/flashinfer_cutedsl.py b/python/sglang/srt/layers/moe/moe_runner/flashinfer_cutedsl.py
+index 130a41ad..fe8545ee 100644
+--- a/python/sglang/srt/layers/moe/moe_runner/flashinfer_cutedsl.py
++++ b/python/sglang/srt/layers/moe/moe_runner/flashinfer_cutedsl.py
+@@ -5,6 +5,7 @@ from dataclasses import dataclass
+ from functools import lru_cache
+ from typing import TYPE_CHECKING, Any, Optional
+ 
++import os
+ import torch
+ 
+ from sglang.srt.environ import envs
+@@ -1039,6 +1040,33 @@ def ensure_cutedsl_wrapper(
+             **situ_kwargs,
+             **(dict(swiglu_limit=swiglu_limit) if swiglu_limit is not None else {}),
+         )
++        if (
++            os.environ.get("SGLANG_B300_HYBRID_NOSWAP_MOE") == "1"
++            and quant_mode == "w4a4"
++            and swap_ab
++            and getattr(layer, "w13_weight_noswap", None) is not None
++        ):
++            layer._cutedsl_noswap_wrapper = CuteDslMoEWrapper(
++                num_experts=layer.num_experts,
++                top_k=top_k,
++                hidden_size=layer.hidden_size,
++                intermediate_size=layer.intermediate_size_per_partition,
++                use_cuda_graph=use_cuda_graph,
++                max_num_tokens=max_num_tokens,
++                num_local_experts=layer.num_local_experts,
++                local_expert_offset=layer.moe_ep_rank * layer.num_local_experts,
++                output_dtype=layer.moe_runner_config.params_dtype,
++                device=str(layer.w13_weight.device),
++                use_fused_finalize=True,
++                activation_type=_cutedsl_wrapper_activation_type(
++                    layer.moe_runner_config.activation, ActivationType, relu2_clamp
++                ),
++                quant_mode=quant_mode,
++                swap_ab=False,
++                enable_pdl=True,
++                **situ_kwargs,
++                **(dict(swiglu_limit=swiglu_limit) if swiglu_limit is not None else {}),
++            )
+         if relu2_clamp is not None:
+             layer._cutedsl_wrapper._sm103_clamped_relu2_limit_val = float(relu2_clamp)
+         shape_key = (
+@@ -1132,6 +1160,8 @@ class CuteDslFp4MoeQuantInfo(MoeQuantInfo):
+ 
+     # v2 only: lazily-created CuteDslMoEWrapper (None on the v1 path).
+     wrapper: Optional[Any] = None
++    noswap_wrapper: Optional[Any] = None
++    w13_weight_noswap: Optional[torch.Tensor] = None
+ 
+     # v1 only: True when DeepEP pre-quantizes activations to NVFP4.
+     use_nvfp4_dispatch: bool = False
+@@ -1218,6 +1248,15 @@ def fused_experts_none_to_flashinfer_cutedsl_fp4(
+ 
+     fc2_input_scale = None if quant_info.quant_mode == "w4a16" else quant_info.a2_scale
+     run_wrapper = quant_info.wrapper
++    w1_weight_use = quant_info.w13_weight
++    if (
++        quant_info.noswap_wrapper is not None
++        and quant_info.w13_weight_noswap is not None
++        and hidden_states.shape[0] >= int(os.environ.get("SGLANG_B300_HYBRID_NOSWAP_MOE_MIN_TOKENS", "4096"))
++        and per_token_scale is None
++    ):
++        run_wrapper = quant_info.noswap_wrapper
++        w1_weight_use = quant_info.w13_weight_noswap
+     tactic = None
+     if getattr(run_wrapper, "_sm103_w4a8_tactic_eligible", False):
+         probe_inputs = [
+@@ -1255,7 +1294,7 @@ def fused_experts_none_to_flashinfer_cutedsl_fp4(
+             x_sf=x_sf,
+             token_selected_experts=topk_ids,
+             token_final_scales=topk_weights,
+-            w1_weight=quant_info.w13_weight,
++            w1_weight=w1_weight_use,
+             w1_weight_sf=quant_info.w13_weight_sf,
+             w1_alpha=quant_info.w1_alpha,
+             fc2_input_scale=fc2_input_scale,
+@@ -1271,7 +1310,7 @@ def fused_experts_none_to_flashinfer_cutedsl_fp4(
+             x_sf=x_sf,
+             token_selected_experts=topk_ids,
+             token_final_scales=topk_weights,
+-            w1_weight=quant_info.w13_weight,
++            w1_weight=w1_weight_use,
+             w1_weight_sf=quant_info.w13_weight_sf,
+             w1_alpha=quant_info.w1_alpha,
+             fc2_input_scale=fc2_input_scale,
+diff --git a/python/sglang/srt/layers/quantization/modelopt_quant.py b/python/sglang/srt/layers/quantization/modelopt_quant.py
+index 82c0ccc1..2484d21b 100755
+--- a/python/sglang/srt/layers/quantization/modelopt_quant.py
++++ b/python/sglang/srt/layers/quantization/modelopt_quant.py
+@@ -10,6 +10,7 @@ from functools import lru_cache
+ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+ 
+ import regex as re
++import os
+ import torch
+ from torch.nn.parameter import Parameter
+ 
+@@ -3372,10 +3373,18 @@ class ModelOptNvFp4FusedMoEMethod(FusedMoEMethodBase):
+                     use_cutedsl_moe_swap_ab,
+                 )
+ 
++                swap_ab_flag = use_cutedsl_moe_swap_ab(layer.w13_weight.device)
++                if swap_ab_flag and os.environ.get("SGLANG_B300_HYBRID_NOSWAP_MOE") == "1":
++                    w13_noswap, _ = interleave_cute_dsl_moe_weights(
++                        layer.w13_weight.view(torch.uint8),
++                        layer.w13_weight_scale,
++                        swap_ab=False,
++                    )
++                    layer.w13_weight_noswap = w13_noswap.contiguous()
+                 w13_weight, w13_weight_scale = interleave_cute_dsl_moe_weights(
+                     layer.w13_weight.view(torch.uint8),
+                     layer.w13_weight_scale,
+-                    swap_ab=use_cutedsl_moe_swap_ab(layer.w13_weight.device),
++                    swap_ab=swap_ab_flag,
+                 )
+                 copy_or_rebind_param(layer, "w13_weight", w13_weight.contiguous())
+                 copy_or_rebind_param(
+@@ -3699,6 +3708,8 @@ class ModelOptNvFp4FusedMoEMethod(FusedMoEMethodBase):
+                 a1_scale=layer._cutedsl_input_scale,
+                 a2_scale=fc2_input_scale,
+                 wrapper=layer._cutedsl_wrapper,
++                noswap_wrapper=getattr(layer, "_cutedsl_noswap_wrapper", None),
++                w13_weight_noswap=getattr(layer, "w13_weight_noswap", None),
+                 use_per_token_activation=(
+                     self.quant_config.use_per_token_activation and quant_mode == "w4a4"
+                 ),
+diff --git a/python/sglang/srt/model_executor/model_runner.py b/python/sglang/srt/model_executor/model_runner.py
+index abeebe91..76629fb4 100644
+--- a/python/sglang/srt/model_executor/model_runner.py
++++ b/python/sglang/srt/model_executor/model_runner.py
+@@ -1619,19 +1619,14 @@ class ModelRunner:
+ 
+     @_in_model_scope
+     def init_cuda_graphs(self, capture_decode_cuda_graph: bool = True):
+-        # from sglang.srt.layers.moe.utils import get_moe_runner_backend
+-
+-        # if get_moe_runner_backend().is_flashinfer_megamoe():
+-        #     # Warmup's dummy batches aren't guaranteed to route through every
+-        #     # MoE layer; a layer that first builds mid-capture instead of
+-        #     # during warmup hits a hard RuntimeError (capture forbids the
+-        #     # lazy build's blocking device sync). Force every layer to build
+-        #     # here, eagerly, outside any graph.
+-        #     from sglang.srt.layers.moe.flashinfer_megamoe import (
+-        #         warmup_all_flashinfer_megamoe_layers,
+-        #     )
+-
+-        #     warmup_all_flashinfer_megamoe_layers(self.model)
++        from sglang.srt.layers.moe.utils import get_moe_runner_backend
++
++        if get_moe_runner_backend().is_flashinfer_megamoe():
++            from sglang.srt.layers.moe.flashinfer_megamoe import (
++                warmup_all_flashinfer_megamoe_layers,
++            )
++
++            warmup_all_flashinfer_megamoe_layers(self.model)
+         is_scale_joiner = (
+             get_exec().moe.is_ep_offset_joiner and not self.is_draft_worker
+         )

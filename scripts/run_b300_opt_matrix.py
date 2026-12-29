@@ -19,8 +19,8 @@ PYTHON = f"{WORK}/venv_sglang/bin/python"
 BENCH = f"{WORK}/bench_b300_suite.py"
 NVFP4_MODEL = f"{WORK}/models/qwen4-35b-a3b-nvfp4"
 DFLASH_MODEL = f"{WORK}/models/qwen4-35b-a3b-dflash2-incoai"
-PORT = 18002
-GPU_ID = "2"
+PORT = int(os.environ.get("PORT", "18002"))
+GPU_ID = os.environ.get("GPU_ID", "2")
 BASE_URL = f"http://127.0.0.1:{PORT}"
 
 COMMON_OPT_BASE = [
@@ -150,15 +150,57 @@ EXPERIMENTS = {
         ] + FIGDN_TRITON_VERIFY + DFLASH_FLAGS,
         "concurrencies": "1,32,64,128,192,256",
     },
-    # O7: Scale O4 (FP4 KV + FlashInfer GDN) to CG=256 / MR=256 (fallback if FI GDN beats triton verify)
-    "O7_fp4kv_gdn_fi_mr256": {
+    # O7_fi_megamoe: End-to-end SGLang FlashInfer MegaMoE (world_size=1, in-kernel FC2 reduce + decode workspace)
+    "O7_flashinfer_megamoe_bf16kv": {
         "model": NVFP4_MODEL,
+        "env": {
+            "SGLANG_FLASHINFER_MEGAMOE_IN_KERNEL_FC2_REDUCE": "1",
+            "SGLANG_FLASHINFER_MEGAMOE_DECODE_MAX_TOKENS_PER_RANK": "2048",
+        },
+        "override_moe_backend": "flashinfer_megamoe",
         "flags": [
-            "--kv-cache-dtype", "fp4_e4m3_block16",
+            "--moe-a2a-backend", "flashinfer_megamoe",
+            "--speculative-moe-runner-backend", "flashinfer_cutedsl",
+            "--disable-flashinfer-autotune",
+            "--kv-cache-dtype", "bf16",
+            "--enable-linear-replayssm-spec",
+            "--cuda-graph-max-bs-decode", "128",
+            "--max-running-requests", "128",
+            "--mem-fraction-static", "0.78",
+        ] + FIGDN_TRITON_VERIFY + DFLASH_FLAGS,
+        "concurrencies": "1,8,16,32,64,96,128",
+    },
+    # O8_hybrid_fused_moe: Single-GPU B300 Hybrid Dual-Path Fused NVFP4 MoE (swap_ab<=1024, FusedAct+FusedFin>=2048) + AutoTuner!
+    "O8_hybrid_fused_moe_mr256": {
+        "model": NVFP4_MODEL,
+        "env": {
+            "SGLANG_B300_HYBRID_NOSWAP_MOE": "1",
+            "SGLANG_FLASHINFER_AUTOTUNE_EXTEND": "1",
+        },
+        "flags": [
+            "--kv-cache-dtype", "bf16",
+            "--enable-linear-replayssm-spec",
             "--cuda-graph-max-bs-decode", "256",
             "--max-running-requests", "256",
-        ] + FIGDN_FULL + DFLASH_FLAGS,
-        "concurrencies": "1,32,64,128,192,256",
+            "--mem-fraction-static", "0.76",
+        ] + FIGDN_TRITON_VERIFY + DFLASH_FLAGS,
+        "concurrencies": "1,8,16,32,64,96,128,192,256",
+    },
+    # O8b: O8 with mem-fraction-static=0.68 so 16384-token extend autotune completes cleanly (~2.74M KV tokens still free!)
+    "O8b_hybrid_fused_moe_mr256_mem68": {
+        "model": NVFP4_MODEL,
+        "env": {
+            "SGLANG_B300_HYBRID_NOSWAP_MOE": "1",
+            "SGLANG_FLASHINFER_AUTOTUNE_EXTEND": "1",
+        },
+        "flags": [
+            "--kv-cache-dtype", "bf16",
+            "--enable-linear-replayssm-spec",
+            "--cuda-graph-max-bs-decode", "256",
+            "--max-running-requests", "256",
+            "--mem-fraction-static", "0.68",
+        ] + FIGDN_TRITON_VERIFY + DFLASH_FLAGS,
+        "concurrencies": "1,8,16,32,64,96,128,192,256",
     },
 }
 
@@ -214,8 +256,14 @@ def run_one_exp(name: str, cfg: dict):
     env["SGLANG_CACHE_DIR"] = f"{WORK}/.cache/sglang"
     env["FLASHINFER_WORKSPACE_BASE"] = f"{WORK}/.cache/flashinfer"
     env["TRITON_CACHE_DIR"] = f"{WORK}/.cache/triton"
+    for k, v in cfg.get("env", {}).items():
+        env[k] = str(v)
 
-    cmd = [PYTHON, "-m", "sglang.launch_server", "--model-path", cfg["model"]] + COMMON_OPT_BASE + cfg["flags"]
+    base_flags = list(COMMON_OPT_BASE)
+    if "override_moe_backend" in cfg:
+        idx = base_flags.index("--moe-runner-backend")
+        base_flags[idx + 1] = cfg["override_moe_backend"]
+    cmd = [PYTHON, "-m", "sglang.launch_server", "--model-path", cfg["model"]] + base_flags + cfg["flags"]
     print("  CMD:", " ".join(cmd), flush=True)
 
     with open(log_path, "w") as lf:
