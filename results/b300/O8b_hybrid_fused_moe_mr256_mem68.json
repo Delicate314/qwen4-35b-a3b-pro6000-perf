@@ -1,0 +1,181 @@
+{
+  "tag": "O8b_hybrid_fused_moe_mr256_mem68",
+  "timestamp": "2026-12-29 22:11:05",
+  "avg_decode_tps": 878.8,
+  "avg_e2e_tps": 763.4,
+  "ab_results": [
+    {
+      "id": "math_t0",
+      "prompt_tokens": 139,
+      "cached_tokens": 0,
+      "completion_tokens": 716,
+      "ttft_ms": 58.32,
+      "total_ms": 562.24,
+      "decode_tps": 1420.9,
+      "e2e_tps": 1273.5,
+      "prefill_tps": 2383.3,
+      "content_preview": "## Step 1: Daily revenue by widget type\n\n- Widget A: 47 × $14 = $658\n- Widget B: 63 × $19 = $1,197\n- Widget C: 29 × $31 = $899\n\n**Daily total:** 658 + 1,197 + 899 = **$2,754**\n\n## Step 2: Revenue over 18 days\n\n2,754 × 18 = 2,754 × 20 − 2,754 × 2 = 55,080 − 5,508 = **$49,572**\n\n## Step 3: Subtract th",
+      "has_42373": true,
+      "has_needle": null
+    },
+    {
+      "id": "code_t0",
+      "prompt_tokens": 80,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 64.8,
+      "total_ms": 1186.45,
+      "decode_tps": 912.9,
+      "e2e_tps": 863.1,
+      "prefill_tps": 1234.5,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t1",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 364.39,
+      "total_ms": 2287.69,
+      "decode_tps": 532.4,
+      "e2e_tps": 447.6,
+      "prefill_tps": 104.3,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t0",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 50.9,
+      "total_ms": 1788.63,
+      "decode_tps": 589.3,
+      "e2e_tps": 572.5,
+      "prefill_tps": 746.6,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "longctx_cold",
+      "prompt_tokens": 15260,
+      "cached_tokens": 0,
+      "completion_tokens": 510,
+      "ttft_ms": 275.33,
+      "total_ms": 1020.15,
+      "decode_tps": 684.7,
+      "e2e_tps": 499.9,
+      "prefill_tps": 55424.6,
+      "content_preview": "**node_0314 — exact values from the log:**\n\n| Field | Value |\n|---|---|\n| secret_checksum | **948271** |\n| temp_c | **54** |\n| bw_gbs | **1662** |\n| (err_code) | 3 |\n| gpu | RTX_PRO_6000_SM120 |\n\n**Brief explanation:**\n\n- The `secret_checksum=948271` is not part of the regular telemetry line for nod",
+      "has_42373": null,
+      "has_needle": true
+    },
+    {
+      "id": "longctx_warm",
+      "prompt_tokens": 15329,
+      "cached_tokens": 15232,
+      "completion_tokens": 512,
+      "ttft_ms": 101.93,
+      "total_ms": 554.12,
+      "decode_tps": 1132.3,
+      "e2e_tps": 924.0,
+      "prefill_tps": 951.6,
+      "content_preview": "## Step-by-step computation\n\n**Inputs from the log (node_0314):**\n- `secret_checksum = 948271`\n- `temp_c = 54`\n- `bw_gbs = 1662`\n\n**Step 1 — multiply:**\n```\ntemp_c * bw_gbs = 54 * 1662\n                = (50 * 1662) + (4 * 1662)\n                = 83100 + 6648\n                = 89748\n```\n\n**Step 2 — a",
+      "has_42373": null,
+      "has_needle": null
+    }
+  ],
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "sys_tps": 530.6,
+      "per_req_decode_tps": 606.6,
+      "ttft_avg_ms": 60.24,
+      "ttft_p95_ms": 60.24,
+      "wall_s": 0.482,
+      "errors": 0
+    },
+    {
+      "concurrency": 8,
+      "sys_tps": 2366.2,
+      "per_req_decode_tps": 517.8,
+      "ttft_avg_ms": 135.83,
+      "ttft_p95_ms": 137.79,
+      "wall_s": 0.866,
+      "errors": 0
+    },
+    {
+      "concurrency": 16,
+      "sys_tps": 4236.3,
+      "per_req_decode_tps": 451.3,
+      "ttft_avg_ms": 134.15,
+      "ttft_p95_ms": 135.85,
+      "wall_s": 0.967,
+      "errors": 0
+    },
+    {
+      "concurrency": 32,
+      "sys_tps": 6772.8,
+      "per_req_decode_tps": 356.1,
+      "ttft_avg_ms": 164.09,
+      "ttft_p95_ms": 165.78,
+      "wall_s": 1.21,
+      "errors": 0
+    },
+    {
+      "concurrency": 64,
+      "sys_tps": 9853.6,
+      "per_req_decode_tps": 257.1,
+      "ttft_avg_ms": 214.84,
+      "ttft_p95_ms": 220.74,
+      "wall_s": 1.663,
+      "errors": 0
+    },
+    {
+      "concurrency": 96,
+      "sys_tps": 12125.9,
+      "per_req_decode_tps": 205.1,
+      "ttft_avg_ms": 229.79,
+      "ttft_p95_ms": 247.7,
+      "wall_s": 2.027,
+      "errors": 0
+    },
+    {
+      "concurrency": 128,
+      "sys_tps": 13264.7,
+      "per_req_decode_tps": 166.0,
+      "ttft_avg_ms": 256.65,
+      "ttft_p95_ms": 280.37,
+      "wall_s": 2.47,
+      "errors": 0
+    },
+    {
+      "concurrency": 192,
+      "sys_tps": 15092.6,
+      "per_req_decode_tps": 126.1,
+      "ttft_avg_ms": 407.15,
+      "ttft_p95_ms": 461.48,
+      "wall_s": 3.257,
+      "errors": 0
+    },
+    {
+      "concurrency": 256,
+      "sys_tps": 16455.7,
+      "per_req_decode_tps": 100.4,
+      "ttft_avg_ms": 447.67,
+      "ttft_p95_ms": 536.38,
+      "wall_s": 3.983,
+      "errors": 0
+    }
+  ],
+  "server_meta": {
+    "max_mamba_cache_size": 1848,
+    "max_running_requests": 256,
+    "avail_mem_gb_after_init": 44.12,
+    "server_gen_tps_max": 23445.0
+  }
+}
