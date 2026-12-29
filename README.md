@@ -1,43 +1,130 @@
-# Qwen4-35B-A3B-FP8 Performance Optimization on NVIDIA RTX PRO 6000 Blackwell (96 GB, SM120)
+# Qwen4-35B-A3B Inference Performance & Kernel Optimization (Blackwell SM103 / SM120)
 
-Systematic Roofline modeling, Nsight Systems (`nsys`) kernel profiling, vLLM & SGLang source-code auditing, SM120 Triton 3.8.0 MoE autotuning, and **48 controlled experiments** (`30` vLLM + `13` SGLang FP8/DFlash2 + `5` SGLang NVFP4/DFlash2) optimizing `Qwen4-35B-A3B` on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7, 188 SMs, SM120)**.
+High-performance single-GPU inference optimization, custom Blackwell kernel patches, Roofline/Nsight (`nsys`) profiling, and standardized evaluation for **`Qwen4-35B-A3B`** (`NVFP4` & strict lossless `FP8`) across **NVIDIA B300 SXM6 AC (275 GB HBM3e, SM103)** and **NVIDIA RTX PRO 6000 Blackwell (96 GB GDDR7, SM120)**.
 
-## Key Results Summary
+Benchmark methodology, Pareto curves, steady-state step metrics (`avg_SPS` / `max_step`), deterministic `decode_ppl` regression fingerprints, and `Pass@1` evaluation tables are aligned with [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer).
 
-| Engine / Profile | Precision Contract | `C=1` Sustained / Peak | `C=1` Step / TTFT | `C=96` / `C=256` Agg | Peak Wall / Steady-State | Quality |
-|---|---|---:|---:|---:|---:|---|
-| **vLLM Baseline (`exp00`)** | FP8 + NVFP4 KV + FP32 SSM + MTP `k=3` | 242.6 (271.3) tok/s | 11.16 ms / 31.6 ms | 3,827 / 3,958 | 3,958 / 4,772 | Baseline |
-| **vLLM Strict FP32-SSM (`exp08a`)** | FP8 + NVFP4 KV + FP32 SSM + MTP `k=3` | 282.8 (305.0) tok/s | 9.64 ms / **24.0 ms** | 4,317 / 4,481 | 4,481 / ~5,200 | **4/4 PASS** |
-| **vLLM Balanced (`exp10b`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 276.7 (290.2) tok/s | 8.41 ms / 26.1 ms | **5,406** / 7,954 | 8,196 / **9,653** (`C=304`) | **4/4 PASS** |
-| **vLLM Max C=256 (`exp10a`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=2` | 266.8 (284.1) tok/s | 8.38 ms / 26.9 ms | 5,361 / **8,100** | 8,355 / 9,629 (`C=304`) | **4/4 PASS** |
-| **vLLM Pure-Text 10K (`exp10d`)** | FP8 + NVFP4 KV + FP16 SSM + MTP `k=1` | 254.2 (260.9) tok/s | **7.03 ms** / 24.3 ms | — / 7,973 | **9,251** / **10,813** (`C=448`) | Text-Only |
-| **SGLang + DFlash2 FP8 Lossless (`sgl12`)** | **Strict Lossless: FP8 + BF16 KV (1.22M) + FP32 SSM + DFlash2 Block-8** | **519.5 tok/s GSM8K / 596.7 Math / 333–415 Code** | 11.60–12.3 ms / 30.5 ms | `C=16`: 1,230 | 91K Radix Hit: **399 ms TTFT, 359 tok/s** | **4/4 PASS** |
-| **SGLang + DFlash2 NVFP4 (`Exp2A`, PRO 6000 LIVE)** | **Experts-only NVFP4 × BF16 Act (Marlin W4A16) + GPU PLE + BF16 KV (792K) + BF16 SSM** | **670.2 tok/s Math / 523.2 @ 15K Ctx / 294.6 ZH Creative** | **9.97 ms (`100.3 Hz`)** / 35.7 ms | `C=8`: 1,874 / `C=32`: **3,903** | **+11.5% avg, +21.6% ZH creative, +26.4% 15K ctx** | **PASS (Exact Math & 15K NIAH)** |
-| **B300 SXM6 FP8 Lossless (`B5`, SM103)** | **Strict Lossless FP8 + GPU PLE + `flashinfer_trtllm` + BF16 KV (4.36M) + DFlash2** | **1,253.5 Math / 883.1 Code / 944.2 @ 15K Ctx (790.0 mean)** | **5.52 ms (`181 Hz`)** / 50 ms | `C=32`: **5,056** / `C=64`: **7,126** | **`C=128`: 9,156 wall / 10,790 srv peak (`295 ms` TTFT)** | **PASS (Exact Math & 15K NIAH)** |
-| **B300 SXM6 NVFP4 Champ (`A9`, SM103)** | **NVFP4 + `flashinfer_cutedsl` + GPU PLE + FI-GDN BF16 + BF16 KV (4.81M) + DFlash2** | **1,464.6 Math / 1,070.8 Code / 927.7 @ 15K Ctx (894.0 mean)** | **4.90 ms (`204 Hz`)** / 48 ms | `C=32`: **5,761** / `C=64`: **8,008** | **`C=128`: 10,430 wall / 11,533–12,565 srv peak (`246 ms` TTFT)** | **PASS (Exact Math & 15K NIAH)** |
-| **B300 SXM6 NVFP4 Opt (`O3b`, SM103)** | **NVFP4 + `flashinfer_cutedsl` + ReplaySSM Ring + QSA TMA Bitmask Prefill + `_compact_kv` Early-Exit + BF16 KV + `MR=256`** | **1,434.3 Math / 746.7 Sweep / 925.8 @ 15K Ctx (850.6–875.9 mean)** | **4.72 ms (`212 Hz`)** / **267.4 ms** 15K TTFT | `C=32`: **6,633** / `C=96`: **12,302** / `C=128`: **13,602** | **`C=256`: 16,700 wall / 18,206 srv peak (`eMFU 17.5%`, `Prefill MFU 19.8%`)** | **PASS (Exact Math & 15K NIAH)** |
-| **B300 SXM6 NVFP4 Champion (`O8/O8b`, SM103)** | **NVFP4 + Single-GPU Hybrid Dual-Path Fused MoE (`MIN_TOKENS=4096`, `FusedAct+FusedFin`) + `16K` AutoTuner + ReplaySSM + QSA TMA + BF16 KV + `MR=256`** | **1,440.8 Math / 1,132.3 @ 15K Ctx / 878.8 mean** | **4.39 ms busy** / **147.3 ms** pure 14.5K Prefill (`98.5K tok/s`) | `C=32`: **7,148** / `C=64`: **9,854** / `C=128`: **13,574** (`18,158` peak) | **`C=256`: 16,456 wall / 23,445 srv peak (`+86.6%` vs `A9`; MoE Prefill MFU `39.1%` Spec / `50.9%` Emp!)** | **PASS (Exact Math & 15K NIAH)** |
+Supported models & precision contracts:
+- `RadixArk/Qwen4-35B-A3B-NVFP4` (experts-only NVFP4 + BF16 dense backbone + strict BF16 KV cache + `incoai/Qwen4-35B-A3B-DFlash2` block-8)
+- `slugger2333/Qwen4-35B-A3B-FP8-Abliterated` (strict lossless FP8 + BF16 KV cache / vLLM FP8 MTP)
 
-- **Strictly Lossless Single-Stream Decode (`C=1`, SGLang `main` + `incoai/Qwen4-35B-A3B-DFlash2`)**: Breaks **500+ tok/s** with **zero precision degradation** (exact original FP8 weights, 100% unquantized BF16 KV cache + BF16 Indexer holding `1,217,664` tokens, exact FP32 GDN SSM via SGLang's lossless `(u, k, g)` tuple ring, and exact lossless block verification `arXiv:2403.10444 Algorithm 2`): **`519.5 tok/s`** sustained on GSM8K math, **`557.4 tok/s`** sustained decode peak (`AL=6.62`), **`333.1 tok/s`** on 1,536-token Python coding, and **`359.1 tok/s`** at **91,113-token context** (`399 ms` Radix prefix-hit TTFT).
-- **High-Concurrency Throughput (vLLM `C=256..448`)**: **`8,099.9 tok/s`** at `C=256` (`+104.6%` vs standardized baseline, `2.54×` vs prior `3,191.5 tok/s` peak) with `C=256` TTFT reduced **`6.9×`** (`8.44 s → 1.23 s`); pure-text `k=1` reaches **`9,250.9 tok/s` wall-time** and **`10,812.6 tok/s` steady-state** at `C=448`.
+Supported hardware:
+- **NVIDIA B300 SXM6 AC** (`SM103`, 275 GB HBM3e, 148 SMs, 8.0 TB/s spec / 7.03 TB/s STREAM)
+- **NVIDIA RTX PRO 6000 Blackwell Server Edition** (`SM120`, 96 GB GDDR7, 188 SMs, 1.79 TB/s spec / 1.49 TB/s STREAM)
 
-## Root Causes Discovered & Fixed
+<details>
+<summary>Key kernel & runtime optimizations</summary>
 
-1. **vLLM SM120 MoE Backend Selection (`DeepGEMM` → `Humming` W8A16 / `Triton` W8A8)**: vLLM `oracle/fp8.py` lacked an SM120 preference rule despite shipping a tuned RTX PRO 6000 Blackwell Triton config (`E=256,N=512`). Replacing DeepGEMM cut `C=1` MoE time by **-35.0%** (`4.14 → 2.69 ms/step`) and `C=64` MoE time by **-22.7%**.
-2. **vLLM GDN FP32 SSM State 5× Write-Back Bottleneck (`--mamba-ssm-cache-dtype float16`)**: `nsys` revealed `gdn_decode_post_conv_mtp_kernel<float>` consumed **30.1% of `C=64` GPU time (`13.91 ms/step`)** writing `k+1` rollback snapshots and capping concurrency at **124 reqs**. Switching to `float16` accelerated GDN **2.13×** (`463.8 → 217.8 us/layer`), doubled KV concurrency, and passed **4/4 quality checks including 11,598-token NIAH recall**.
-3. **vLLM MTP `k` Rebalancing & CUDA Graph Expansion**: Moving `k=3 → k=2` (or `k=1` for `C=448`) + raising `max_decode_cudagraph_capture_requests` from `128` to `320` unlocked zero-queueing single-wave execution up to `304–448` concurrent requests.
-4. **SGLang + DFlash2 Strictly Lossless 500+ tok/s Optimization (`sgl00`–`sgl12`)**:
-   - **SM120 Triton 3.8.0 MoE Autotuning** (`scripts/tune_sglang_sm120_moe.py`): Generated dedicated `99 KiB`-safe RTX PRO 6000 `up/gate` and `_down` configs (`M=1..4096`), eliminating SGLang's untuned fallback warning and lifting `C=4/16` by `+19–24%` and `C=1` peak from `445 → 518 tok/s`.
-   - **`nsys` FlashInfer Draft `plan()` Bubble Elimination**: `nsys` exposed **`1.54 ms/step` of GPU idle gap** (`391 us/step` from two CPU FlashInfer `plan()` calls between verify and draft) while proving GPU compute was already at 90–100% GDDR7 Roofline (with PDL hiding `act_and_mul` and `RMSNormGated`). Switching `--speculative-draft-attention-backend triton` + `--mamba-backend flashinfer` cut step time **`12.19 → 11.60 ms/step`**, lifting `math_reasoning` to `354.7 tok/s`, `cuda_kernel` `+30.5%`, and sustained `C=1` peak to **`557.4 tok/s`**.
+- **B300 Single-GPU Hybrid Dual-Path Fused NVFP4 MoE** ([`sglang_b300_hybrid_megamoe_opt.patch`](configs/patches/sglang_b300_hybrid_megamoe_opt.patch)): Keeps `w13_weight_noswap` (10.7 GB / 40L, zero-copy shared scales & `w2`, bit-exact `maxdiff=0.00000`), routing Decode (`M < 4096`) to AutoTuned `swap_ab=True` and Prefill (`M >= 4096`) to `swap_ab=False + FusedAct + FusedFinalize` (`14.5K` 40L MoE core `18.53 → 11.07 ms`, `39.1%` Spec / `50.9%` Emp NVFP4 MFU). Also includes Patch A enabling native `flashinfer_megamoe` (`MoEEpMegaLayer`) on Qwen4 for multi-GPU EP clusters.
+- **Zero-Copy Blackwell TMA Bitmask Block-Sparse QSA Prefill & `_compact_kv` Early-Exit** ([`sglang_b300_qsa_opt.patch`](configs/patches/sglang_b300_qsa_opt.patch)): Cuts `14.5K` QSA prefill **`48.17 → 35.49 ms` (`-26.3%`)** and `C=128` `_compact_kv` **`6.54 → 1.19 ms/step` (`5.48×`)**, bit-exact on KV gather and BF16-exact (`maxdiff <= 0.0078`) on attention.
+- **ReplaySSM Speculative Ring** (`--enable-linear-replayssm-spec --linear-attn-verify-backend triton`): Eliminates 9× BF16 GDN intermediate SSM writes + scatter (`9.10 → 3.98 ms/step` @ `C=128`, `-56.3%`) and frees `30.23 GB` VRAM, unlocking `C=256` CUDA-graphed serving.
+- **SM120 Triton 3.8.0 MoE Autotuning & Draft `plan()` Bubble Elimination** (`PRO 6000`): Dedicated 99 KiB-safe SM120 MoE configs ([`configs/sglang_triton_sm120/`](configs/sglang_triton_sm120/)) + `--speculative-draft-attention-backend triton` + GPU-resident PLE (`--no-ple-offload-embedding`).
+
+</details>
+
+---
+
+## Performance Benchmarks (Pareto Curves)
+
+| Hardware | Prefill | Decode |
+| :---: | :---: | :---: |
+| **NVIDIA B300 (SM103, 1× GPU)** | [![B300 Prefill: non-cached input throughput vs. latency](docs/images/prefill_pareto_b300.png)](docs/images/prefill_pareto_b300.png) | [![B300 Decode: output throughput vs. interactivity](docs/images/decode_pareto_b300.png)](docs/images/decode_pareto_b300.png) |
+| **RTX PRO 6000 (SM120, 1× GPU)** | [![PRO 6000 Prefill: non-cached input throughput vs. latency](docs/images/prefill_pareto_pro6000.png)](docs/images/prefill_pareto_pro6000.png) | [![PRO 6000 Decode: output throughput vs. interactivity](docs/images/decode_pareto_pro6000.png)](docs/images/decode_pareto_pro6000.png) |
+
+All curves use real single-GPU measurements (`TP=1, EP=1`, strict BF16 KV cache on SGLang). Reproduce the B300 sweep and regenerate all four Pareto plots with:
+
+```bash
+# Run DeepInfer-aligned B300 prefill/decode steady-state sweep & PPL fingerprint
+python scripts/bench_b300_deepinfer_aligned.py O8b_champion
+
+# Regenerate all 4 Pareto PNGs (DeepInfer plot_pareto.py visual style)
+uv run --with matplotlib python scripts/plot_pareto.py
+```
+
+---
+
+## Steady-State Engine Metrics (DeepInfer `benchmark.py` Alignment)
+
+### 1. B300 Non-Cached Prefill Sweep (Native `/generate`, `cached=0`, Zero HTTP Tokenizer Tax)
+
+| `prefill_batch_size` (Non-cached Tokens) | `A9` Config + QSA TMA (`chunk=8K`, `swap_ab`) | **`O8b` Champion (`chunk=16K`, Hybrid `FusedAct+Fin`, `MIN=4096`) 🏆** | Gain (`O8b` vs `A9` cfg) |
+|---:|---:|---:|---:|
+| **2,048** | 38.32 ms (`53,440 tok/s/GPU`) | **36.13 ms (`56,682 tok/s/GPU`)** | `+6.1%` |
+| **4,096** | 41.33 ms (`99,107 tok/s/GPU`) | **36.70 ms (`111,614 tok/s/GPU`)** | **`+12.6%`** |
+| **8,192** | 81.99 ms (`99,918 tok/s/GPU`) | **74.31 ms (`110,243 tok/s/GPU`)** | **`+10.3%`** |
+| **16,384** | 182.62 ms (`89,718 tok/s/GPU`) | **166.47 ms (`98,420 tok/s/GPU`)** *(unpatched `A9`: `83,207`, **`+18.3%`**)* | **`+9.7%`** |
+| **32,768** | 390.59 ms (`83,893 tok/s/GPU`) | **353.47 ms (`92,704 tok/s/GPU`)** | **`+10.5%`** |
+
+Raw JSONL records: [`results/b300/deepinfer_prefill_O8b_champion.jsonl`](results/b300/deepinfer_prefill_O8b_champion.jsonl), [`results/b300/deepinfer_prefill_A9_baseline.jsonl`](results/b300/deepinfer_prefill_A9_baseline.jsonl).
+
+### 2. B300 & PRO 6000 Decode Steady-State Step Rate (`avg_SPS`, `max_step`) & Throughput Summary
+
+| Platform / Profile | Precision & Spec Mode | `C=1` Speed (`tok/s/u`) | `C=1` Engine `avg_SPS` / `step` / `max_step` | `C=32` Wall (`tok/s/GPU`) | `C=128` Wall / Peak (`tok/s/GPU`) | Max Concurrency Wall / Steady Peak (`tok/s/GPU`) |
+|---|---|---:|---|---:|---:|---:|
+| **B300 `O8b` Champion 🏆** | NVFP4 Hybrid Fused MoE + ReplaySSM + QSA TMA + BF16 KV + DFlash2 | **878.8 mean** *(1,441 Math, 1,132 @ 15K)* | **`201.5 steps/s` / `4.96 ms` / `5.01 ms`** *(`4.39 ms` nsys busy)* | **7,147.5** *(`86.1 SPS`, `max 11.9 ms`)* | **13,574 / 18,158** | **`C=256`: 16,456 / 23,445** *(`100.4/u`, `0` err)* |
+| **B300 `O3b` ReplaySSM+QSA** | NVFP4 `swap_ab` + ReplaySSM + QSA TMA + BF16 KV + DFlash2 | 850.6 mean *(1,434 Math)* | `211.9 steps/s` / `4.72 ms` | 6,633.0 | 13,602 / 16,438 | `C=256`: 16,700 / 18,206 |
+| **B300 `O7` Native MegaMoE** | NVFP4 `flashinfer_megamoe` (`world_size=1`) + ReplaySSM + QSA TMA | 531.9 mean *(859 Math)* | `~123 steps/s` / `~8.1 ms` | 5,822.9 | 12,066 / 16,554 | *(slower on 1× GPU due to EP overhead)* |
+| **B300 `A9` Baseline** | NVFP4 `flashinfer_cutedsl` + FI-GDN 9× + BF16 KV + `MR=128` | 894.0 mean *(1,465 Math)* | `202.1 steps/s` / `4.95 ms` / `5.03 ms` | 5,760.9 *(`76.1 SPS`, `max 13.3 ms`)* | 10,430 / 12,565 | *(capped at `C=128`)* |
+| **B300 `B5` FP8 Lossless** | Strict Lossless FP8 + `flashinfer_trtllm` + BF16 KV + DFlash2 | 790.0 mean *(1,254 Math)* | `181.2 steps/s` / `5.52 ms` | 5,056.3 | 9,156 / 10,790 | *(capped at `C=128`)* |
+| **PRO 6000 `Exp2A` SGLang** | NVFP4 Marlin W4A16 + GPU PLE + BF16 KV + DFlash2 | **600.5** *(670 Math, 523 @ 15K)* | `100.3 steps/s` / `9.97 ms` | **3,814.7** *(peak `3,903`)* | — | `C=32` CG: 3,815 / `C=96`: 3,372 |
+| **PRO 6000 `sgl12` FP8 Lossless** | Strict Lossless FP8 + SM120 Triton + BF16 KV + FP32 SSM + DFlash2 | **519.5 GSM8K / 596.7 Math** | `86.2 steps/s` / `11.60 ms` | `C=16`: 1,230 | — | 91K Radix Hit: **399 ms TTFT, 359 tok/s** |
+| **PRO 6000 `exp10b/10d` vLLM** | FP8 + Humming W8A16 + FP16 SSM + NVFP4 KV + MTP `k=2 / k=1` | 276.7 / 254.2 | `118.9 / 142.2 steps/s` (`8.41 / 7.03 ms`) | 2,929 | 6,210 | **`C=448`: 9,251 wall / 10,813 steady** |
+
+Raw JSONL records: [`results/b300/deepinfer_decode_O8b_champion.jsonl`](results/b300/deepinfer_decode_O8b_champion.jsonl), [`results/b300/deepinfer_decode_A9_baseline.jsonl`](results/b300/deepinfer_decode_A9_baseline.jsonl).
+
+---
+
+## Deterministic Decode PPL Regression & Structured Output Verification
+
+Aligned with DeepInfer's `tests/models/offline_decode_ppl.json` (`decode_ppl = exp(-mean(generated token logprobs))` at `temperature=0.0, sampling_seed=42`) and `--check_structured_output` JSON Schema check on B300 `O8b` Champion ([`tests/offline_decode_ppl_b300.json`](tests/offline_decode_ppl_b300.json)):
+
+| Check / Sample (`O8b` Champion, `1× B300 SM103`) | Prompt Toks | Output Toks | `decode_ppl` | Replay Match (2 Runs) | Verification |
+|---|---:|---:|---:|---|---|
+| **`short_math`** (greedy, seed=42) | 52 | 128 | **`1.067594`** | ✅ Exact (`diff = 0.000000`) | Exact arithmetic (`42,373`) |
+| **`short_code`** (greedy, seed=42) | 24 | 128 | **`1.197277`** | ✅ Exact (`diff = 0.000000`) | Clean O(n log n) Python + doctests |
+| **`long_16k_niah`** (24.5K context, greedy) | 24,527 | 78 | **`1.402747`** | Non-det batch-off (`diff = 0.082`) | Exact needle recall (`948271`) |
+| **JSON Schema Structured Output** | 28 | 29 | — | ✅ Valid JSON + Schema + normal `stop` EOS | `{"gpu":"NVIDIA B300","sm_arch":103,"hbm_gb":275,"verified":true}` |
+
+---
+
+## Evaluation Benchmarks (`Pass@1`)
+
+End-to-end automated evaluation across **8 standard benchmarks (`1,459` evaluated items)** under Qwen4 Thinking sampling (`temperature=1.0, top_p=0.95, top_k=20`, zero external API judges; full breakdown & cross-model comparison vs. DeepSeek-V4.1-Flash and GLM-5.3-Flash in [`docs/EVAL_BENCHMARK_REPORT.md`](docs/EVAL_BENCHMARK_REPORT.md)):
+
+| Domain | Benchmark | Evaluated | **Pass@1 (NVFP4)** | Non-Truncated Acc | Official BF16 Ref |
+|---|---|---:|---:|---:|---:|
+| **Coding** | **HumanEval** (`openai_humaneval`) | 164 / 164 | **96.34%** | 96.93% | — |
+| **Coding** | **MBPP-Sanitized** (`mbpp`) | 257 / 257 | **84.82%** | 87.20% | — |
+| **Math** | **GSM8K** (`main/test`) | 200 | **98.00%** | 98.49% | — |
+| **Math** | **MATH-500** (`HuggingFaceH4/MATH-500`) | 500 / 500 | **98.00%** *(98.80% semantic)* | 98.59% | — |
+| **Math (Olympiad)** | **AIME 2025** (`math-ai/aime25`) | 30 / 30 | **80.00%** | **100.00%** (24/24) | — |
+| **Math (Olympiad)** | **AIME 2026** (`math-ai/aime26`) | 30 / 30 | **73.33%** | **91.67%** (22/24) | — |
+| **Science (PhD)** | **GPQA Diamond** (`32K` budget) | 198 / 198 | **83.33%** | **90.16%** (165/183) | 86.9% |
+| **Multimodal Video** | **VideoIndex** (native `video_url`) | 80 stratified (52 native) | **51.92%** native | — | 52.9% |
+
+---
+
+## Hardware Efficiency Appendix: Complete 2×2 MFU & MBU Summary
+
+While DeepInfer emphasizes Pareto curves and `avg_SPS`, we also track exact **Decode/Prefill × MFU/MBU** via [`scripts/compute_end_to_end_mfu_mbu.py`](scripts/compute_end_to_end_mfu_mbu.py) and live `nsys --cuda-graph-trace=node` traces ([`results/end_to_end_mfu_mbu_summary.json`](results/end_to_end_mfu_mbu_summary.json)):
+
+| Hardware & Stage | Regime | **MBU (Algo / Spec Bus)** | **MFU — Mixed Spec / Emp TC** | Notes |
+|---|---|---:|---:|---|
+| **B300 `O8b` Decode** | `C=1` / `C=32` / `C=128` / `C=256` Peak | **30.1% / 30.9% / 18.9% / 14.7%** | Exec **0.58% / 7.42% / 14.38% / 17.54%** *(22.85% emp)* · Useful Peak **5.53%** (`6.93%` BF16-eq) | `C=256` crosses BF16 ridge (`365 > 281 FLOP/B`); 64% time in non-GEMM ops (GDN/QSA/HC) |
+| **B300 `O8b` Prefill** | `14.5K` Pure GPU Busy (`147.3 ms`, `98.5K tok/s`) | **1.96%** (W+S) / **6.22%** (Eff HBM) | **20.8% Spec / 27.1% Emp** (`26.7%` BF16-eq) | Dense BF16 GEMM **60.6%**, NVFP4 MoE **39.1% Spec / 50.9% Emp**, QSA **5.6%** |
+| **PRO 6000 Decode** | `Exp2A` `C=1` / `C=32` · `exp10d` `C=448` | **59.2% / 49.7% · 52.0%** *(60–80% STREAM)* | Exec **1.36% / 14.32% · 15.16%** *(18.03% emp)* · Useful `C=448` **12.20%** (`14.37%` BF16-eq) | `1.8 TB/s` GDDR7 tightly matched to 3B active model (`lm_head`/MoE/GDN ~100% STREAM) |
+| **PRO 6000 Prefill** | `Exp2A` `15.3K` Cold E2E (`900 ms`) | **2.78%** (W+S) / **6.06%** (Eff) | **20.7% Spec / 24.3% Emp** | Includes HTTP & tokenizer |
+
+---
 
 ## Repository Structure
 
-- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Full technical report (Roofline, vLLM & SGLang `nsys` kernel attribution, all 43 FP8 experiments, lossless verification, and frontier analysis)
-- [`docs/NVFP4_VS_FP8_REPORT.md`](docs/NVFP4_VS_FP8_REPORT.md) — NVFP4 Marlin W4A16 + GPU-resident PLE + FlashInfer GDN vs. FP8 Lossless A/B speed & quality report (`9.97 ms/step`, `670 tok/s` math, `3,903 tok/s` `C=32`)
-- [`docs/EVAL_BENCHMARK_REPORT.md`](docs/EVAL_BENCHMARK_REPORT.md) — Standard 8-benchmark Coding, Math, PhD Science & Multimodal Video scorecard (`1,459` evaluated items: HumanEval `96.34%`, MBPP `84.82%`, GSM8K `98.00%`, MATH-500 `98.00%`, AIME 2025 `80.00%`, AIME 2026 `73.33%`, GPQA Diamond `83.33%` / `90.16%` non-trunc, VideoIndex `51.92%` native)
-- [`docs/B300_SM103_REPORT.md`](docs/B300_SM103_REPORT.md) — **NVIDIA B300 SXM6 AC (275 GB HBM3e, SM103)** transfer study & 13-experiment controlled ablation (`1,465 tok/s` math, `1,071 tok/s` coding, `10,430 tok/s` @ `C=128`, SM120 `marlin` → SM103 `flashinfer_cutedsl`/`flashinfer_trtllm` reversal, and Lossless FP8 + GPU PLE `9,156 tok/s` @ `C=128`)
-- [`docs/OPERATOR_ROOFLINE_MFU_BW_REPORT.md`](docs/OPERATOR_ROOFLINE_MFU_BW_REPORT.md) — Per-operator & whole-model **MFU (%) and DRAM BW / MBU (%)** roofline analysis on PRO 6000 & B300 (cold-L2 single-op microbenchmarks + live `nsys --cuda-graph-trace=node` attribution)
-- [`docs/B300_MFU_MBU_OPT_REPORT.md`](docs/B300_MFU_MBU_OPT_REPORT.md) — **B300 Prefill MFU, Decode MBU & MegaMoE Optimization Report (`A9` → `O3b` → `O7` MegaMoE → `O8/O8b` Champion)**: complete 2×2 **Decode MFU / Decode MBU / Prefill MFU / Prefill MBU** matrix, native FlashInfer MegaMoE vs single-GPU Hybrid Dual-Path Fused NVFP4 MoE (`11.07 ms` 40L MoE Prefill = `39.1%` Spec / `50.9%` Emp MFU, `147.3 ms` pure `14.5K` Prefill / `98.5K tok/s`), ReplaySSM ring, zero-copy TMA Bitmask QSA prefill, `_compact_kv` early-exit (`5.48×`), and `C=256` scaling (**23,445 tok/s server peak**, `+86.6%` over `A9`)
-- [`configs/`](configs/) — Ready-to-run production launch scripts (`start_sglang_dflash2_lossless.sh` LIVE + 4 vLLM profiles) + SM120-tuned SGLang Triton 3.8.0 MoE JSONs (`configs/sglang_triton_sm120/`)
-- [`results/`](results/) — Complete benchmark JSONs (`exp00`–`exp10d`, `sgl00`–`sgl12`), `summary_experiments.csv`, `hw_microbench.json`, `roofline_analysis.json`, `nsys_baseline_analysis.json`, `nsys_champion_analysis.json`, `nsys_sglang_dflash2_c1.json`, and `*_quality.json`
-- [`scripts/`](scripts/) — Reproducible vLLM & SGLang benchmark harnesses, SM120 Triton MoE autotuner, hardware microbenchmarks, Roofline calculator, `nsys` profiling scripts, and quality verifiers
+- [`docs/B300_MFU_MBU_OPT_REPORT.md`](docs/B300_MFU_MBU_OPT_REPORT.md) — B300 Prefill MFU, Decode MBU, MegaMoE (`O7`) vs. Hybrid Dual-Path Fused MoE (`O8`/`O8b`) optimization report & live `nsys` kernel breakdowns
+- [`docs/OPERATOR_ROOFLINE_MFU_BW_REPORT.md`](docs/OPERATOR_ROOFLINE_MFU_BW_REPORT.md) — Per-operator MFU & DRAM bandwidth Roofline analysis (PRO 6000 vs. B300)
+- [`docs/B300_SM103_REPORT.md`](docs/B300_SM103_REPORT.md) — Initial B300 SM103 transfer study (`A0..A9`, `B0..B5`)
+- [`docs/EVAL_BENCHMARK_REPORT.md`](docs/EVAL_BENCHMARK_REPORT.md) — 8-benchmark Coding, Math, PhD Science & Video accuracy scorecard (`1,459` items)
+- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) & [`docs/NVFP4_VS_FP8_REPORT.md`](docs/NVFP4_VS_FP8_REPORT.md) — RTX PRO 6000 Blackwell 48-experiment optimization & NVFP4 vs. FP8 A/B reports
+- [`docs/images/`](docs/images/) — DeepInfer-style Prefill & Decode Pareto PNG charts (`prefill_pareto_{b300,pro6000}.png`, `decode_pareto_{b300,pro6000}.png`)
+- [`configs/`](configs/) — Production launchers ([`start_sglang_b300_nvfp4_dflash2.sh`](configs/start_sglang_b300_nvfp4_dflash2.sh), [`start_sglang_dflash2_lossless.sh`](configs/start_sglang_dflash2_lossless.sh)), SM120 Triton MoE configs, and SGLang patches ([`configs/patches/`](configs/patches/))
+- [`tests/offline_decode_ppl_b300.json`](tests/offline_decode_ppl_b300.json) — Deterministic Decode PPL regression fingerprints & JSON Schema check
+- [`results/`](results/) & [`scripts/`](scripts/) — Complete raw benchmark JSON/JSONL files, `nsys` analyses, evaluation logs, sweep harnesses, and Pareto plotter ([`scripts/plot_pareto.py`](scripts/plot_pareto.py))

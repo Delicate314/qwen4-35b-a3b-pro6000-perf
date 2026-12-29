@@ -1,0 +1,77 @@
+{
+  "tag": "O8b_champion",
+  "platform": "NVIDIA_B300_SM103",
+  "samples": {
+    "short_math": {
+      "run0": {
+        "prompt_tokens": 52,
+        "completion_tokens": 128,
+        "decode_ppl": 1.067594,
+        "finish_reason": "length",
+        "text_sha16": "0x384d3377fb49f6",
+        "text_head": "\n\nFirst, compute the products inside the parentheses: 47*14 = 658, 63*19 = 1197, 29*31 = 899. Sum these: 658 + 1197 + 89"
+      },
+      "run1": {
+        "prompt_tokens": 52,
+        "completion_tokens": 128,
+        "decode_ppl": 1.067594,
+        "finish_reason": "length",
+        "text_sha16": "0x384d3377fb49f6",
+        "text_head": "\n\nFirst, compute the products inside the parentheses: 47*14 = 658, 63*19 = 1197, 29*31 = 899. Sum these: 658 + 1197 + 89"
+      },
+      "deterministic_replay_match": true,
+      "ppl_abs_diff": 0.0
+    },
+    "short_code": {
+      "run0": {
+        "prompt_tokens": 24,
+        "completion_tokens": 128,
+        "decode_ppl": 1.197277,
+        "finish_reason": "length",
+        "text_sha16": "0x6430bceacfa9d8",
+        "text_head": " The function takes a list of intervals, where each interval is represented as a tuple `(start, end)`, and merges all ov"
+      },
+      "run1": {
+        "prompt_tokens": 24,
+        "completion_tokens": 128,
+        "decode_ppl": 1.197277,
+        "finish_reason": "length",
+        "text_sha16": "0x6430bceacfa9d8",
+        "text_head": " The function takes a list of intervals, where each interval is represented as a tuple `(start, end)`, and merges all ov"
+      },
+      "deterministic_replay_match": true,
+      "ppl_abs_diff": 0.0
+    },
+    "long_16k_niah": {
+      "run0": {
+        "prompt_tokens": 24527,
+        "completion_tokens": 78,
+        "decode_ppl": 1.402747,
+        "finish_reason": "stop",
+        "text_sha16": "0xfbd81a07590c45",
+        "text_head": "\n\nAnswer:\n948271\n\nThe archive contains a `SPECIAL_NEEDLE` line identifying `node_0314` with `secret_checksum=948271`. Th"
+      },
+      "run1": {
+        "prompt_tokens": 24527,
+        "completion_tokens": 128,
+        "decode_ppl": 1.320589,
+        "finish_reason": "length",
+        "text_sha16": "0x7d5f233269ea62",
+        "text_head": "\n\nThis is a needle-in-a-haystack retrieval task. The user wants the exact secret_checksum of node_0314. I need to scan t"
+      },
+      "deterministic_replay_match": false,
+      "ppl_abs_diff": 0.082158
+    }
+  },
+  "structured_output": {
+    "json_valid_and_schema_ok": true,
+    "finish_reason": "stop",
+    "raw_output": "{\n  \"gpu\": \"NVIDIA B300\",\n  \"sm_arch\": 103,\n  \"hbm_gb\": 275,\n  \"verified\": true\n}",
+    "parsed": {
+      "gpu": "NVIDIA B300",
+      "sm_arch": 103,
+      "hbm_gb": 275,
+      "verified": true
+    }
+  }
+}

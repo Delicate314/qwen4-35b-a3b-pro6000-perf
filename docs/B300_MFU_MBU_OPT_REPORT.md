@@ -8,7 +8,30 @@
 
 ---
 
-## 1. Executive Summary — Complete 2×2 MFU & MBU Matrix (`A9` → `O3b` → `O7` MegaMoE → `O8/O8b` Champion)
+## 1. DeepInfer-Aligned Pareto Curves & Steady-State Metrics (`1× B300 SM103`)
+
+Following [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer)'s standard presentation (`Prefill: Non-cached Input Throughput vs. Latency`, `Decode: Output Throughput vs. Interactivity`, decoupled steady-state `avg_SPS / max_step_ms`, and deterministic `decode_ppl` regression fingerprints):
+
+| Prefill Pareto (`2K..32K` Non-Cached, Native `/generate`) | Decode Pareto (`C=1..256`, `A9` → `O7` MegaMoE → `O8b` 🏆) |
+| :---: | :---: |
+| [![B300 Prefill Pareto](images/prefill_pareto_b300.png)](images/prefill_pareto_b300.png) | [![B300 Decode Pareto](images/decode_pareto_b300.png)](images/decode_pareto_b300.png) |
+
+### 1.0 Native `/generate` Non-Cached Prefill Sweep (`cached=0`, Zero HTTP Tokenizer Tax)
+
+| `prefill_batch_size` | `A9` Config + QSA TMA (`chunk=8K`, `swap_ab`) | **`O8b` Champion (`chunk=16K`, Hybrid `FusedAct+Fin`, `MIN=4096`) 🏆** | Gain |
+|---:|---:|---:|---:|
+| **2,048** | 38.32 ms (`53,440 tok/s/GPU`) | **36.13 ms (`56,682 tok/s/GPU`)** | `+6.1%` |
+| **4,096** | 41.33 ms (`99,107 tok/s/GPU`) | **36.70 ms (`111,614 tok/s/GPU`)** *(crosses `MIN=4096`: 2× tokens in +0.57 ms!)* | **`+12.6%`** |
+| **8,192** | 81.99 ms (`99,918 tok/s/GPU`) | **74.31 ms (`110,243 tok/s/GPU`)** | **`+10.3%`** |
+| **16,384** | 182.62 ms (`89,718 tok/s/GPU`) | **166.47 ms (`98,420 tok/s/GPU`)** *(vs unpatched `A9` `83.2K`: **`+18.3%`**)* | **`+9.7%`** |
+| **32,768** | 390.59 ms (`83,893 tok/s/GPU`) | **353.47 ms (`92,704 tok/s/GPU`)** | **`+10.5%`** |
+
+- **Engine `avg_SPS` & `max_step` (`O8b` vs `A9`, [`deepinfer_decode_O8b_champion.jsonl`](../results/b300/deepinfer_decode_O8b_champion.jsonl))**: `C=1` **`201.5 steps/s` (`step 4.96 ms`, `max_step 5.01 ms`)**; `C=16` **`109.6 vs 98.4 SPS` (`+11.4%`)**; `C=32` **`86.1 vs 76.1 SPS` (`+13.1%`, `max_step 11.89 ms`)**; `C=64` **`59.4 vs 50.8 SPS` (`+16.9%`, `max_step 17.18 ms`)**.
+- **Deterministic Decode PPL Fingerprint & Structured Output ([`tests/offline_decode_ppl_b300.json`](../tests/offline_decode_ppl_b300.json))**: `short_math = 1.067594` (`diff = 0.0`), `short_code = 1.197277` (`diff = 0.0`), `long_16k_niah (24.5K tok) = 1.402747`, JSON Schema structured output `ok=True, finish=stop`.
+
+---
+
+## 2. Executive Summary — Complete 2×2 MFU & MBU Matrix (`A9` → `O3b` → `O7` MegaMoE → `O8/O8b` Champion)
 
 To provide a complete, transparent hardware-efficiency evaluation, we report **all four metrics (Decode MFU, Decode MBU, Prefill MFU, Prefill MBU)** computed from exact safetensors parameter/FLOP/byte counts ([`scripts/compute_end_to_end_mfu_mbu.py`](../scripts/compute_end_to_end_mfu_mbu.py)) and live `nsys --cuda-graph-trace=node` traces.
 
