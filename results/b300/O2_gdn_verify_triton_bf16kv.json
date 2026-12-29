@@ -1,0 +1,163 @@
+{
+  "tag": "O2_gdn_verify_triton_bf16kv",
+  "timestamp": "2026-12-29 15:22:36",
+  "avg_decode_tps": 821.8,
+  "avg_e2e_tps": 707.4,
+  "ab_results": [
+    {
+      "id": "math_t0",
+      "prompt_tokens": 139,
+      "cached_tokens": 0,
+      "completion_tokens": 626,
+      "ttft_ms": 72.22,
+      "total_ms": 550.69,
+      "decode_tps": 1308.3,
+      "e2e_tps": 1136.7,
+      "prefill_tps": 1924.8,
+      "content_preview": "## Step 1: Daily revenue by widget type\n\n- Widget A: 47 × $14 = $658\n- Widget B: 63 × $19 = $1,197\n- Widget C: 29 × $31 = $899\n\n**Daily total:** 658 + 1,197 + 899 = **$2,754**\n\n## Step 2: Revenue over 18 days\n\n2,754 × 18 = 49,572\n\n(Check: 2,754 × 18 = 2,754 × 20 − 2,754 × 2 = 55,080 − 5,508 = 49,572",
+      "has_42373": true,
+      "has_needle": null
+    },
+    {
+      "id": "code_t0",
+      "prompt_tokens": 80,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 57.39,
+      "total_ms": 1335.55,
+      "decode_tps": 801.2,
+      "e2e_tps": 766.7,
+      "prefill_tps": 1394.1,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t1",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 452.51,
+      "total_ms": 2388.55,
+      "decode_tps": 528.9,
+      "e2e_tps": 428.7,
+      "prefill_tps": 84.0,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "pelican_zh_t0",
+      "prompt_tokens": 38,
+      "cached_tokens": 0,
+      "completion_tokens": 1024,
+      "ttft_ms": 52.28,
+      "total_ms": 1920.57,
+      "decode_tps": 548.1,
+      "e2e_tps": 533.2,
+      "prefill_tps": 726.9,
+      "content_preview": "",
+      "has_42373": null,
+      "has_needle": null
+    },
+    {
+      "id": "longctx_cold",
+      "prompt_tokens": 15260,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_ms": 273.45,
+      "total_ms": 999.92,
+      "decode_tps": 704.8,
+      "e2e_tps": 512.0,
+      "prefill_tps": 55806.2,
+      "content_preview": "**node_0314**\n\n| Field | Value |\n|---|---|\n| secret_checksum | **948271** |\n| temp_c | **54** |\n| bw_gbs | **1662** |\n| (gpu) | RTX_PRO_6000_SM120 |\n| (err_code) | 3 |\n\n**Explanation:**\n\n- The `secret_checksum=948271` value is not present in the per-node telemetry lines — it is carried in the separa",
+      "has_42373": null,
+      "has_needle": true
+    },
+    {
+      "id": "longctx_warm",
+      "prompt_tokens": 15329,
+      "cached_tokens": 15232,
+      "completion_tokens": 512,
+      "ttft_ms": 97.89,
+      "total_ms": 590.47,
+      "decode_tps": 1039.4,
+      "e2e_tps": 867.1,
+      "prefill_tps": 990.9,
+      "content_preview": "## Step-by-step computation\n\n**Inputs from the log (node_0314):**\n- `secret_checksum = 948271`\n- `temp_c = 54`\n- `bw_gbs = 1662`\n\n**Step 1 — multiply temp_c × bw_gbs:**\n```\n54 × 1662 = (50 × 1662) + (4 × 1662)\n          = 83100 + 6648\n          = 89748\n```\n\n**Step 2 — add secret_checksum:**\n```\n9482",
+      "has_42373": null,
+      "has_needle": null
+    }
+  ],
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "sys_tps": 607.8,
+      "per_req_decode_tps": 708.8,
+      "ttft_avg_ms": 59.77,
+      "ttft_p95_ms": 59.77,
+      "wall_s": 0.421,
+      "errors": 0
+    },
+    {
+      "concurrency": 8,
+      "sys_tps": 2575.5,
+      "per_req_decode_tps": 526.1,
+      "ttft_avg_ms": 123.69,
+      "ttft_p95_ms": 124.63,
+      "wall_s": 0.795,
+      "errors": 0
+    },
+    {
+      "concurrency": 16,
+      "sys_tps": 4046.0,
+      "per_req_decode_tps": 434.0,
+      "ttft_avg_ms": 138.28,
+      "ttft_p95_ms": 140.44,
+      "wall_s": 1.012,
+      "errors": 0
+    },
+    {
+      "concurrency": 32,
+      "sys_tps": 6459.5,
+      "per_req_decode_tps": 332.4,
+      "ttft_avg_ms": 160.87,
+      "ttft_p95_ms": 163.54,
+      "wall_s": 1.268,
+      "errors": 0
+    },
+    {
+      "concurrency": 64,
+      "sys_tps": 9081.5,
+      "per_req_decode_tps": 224.1,
+      "ttft_avg_ms": 189.49,
+      "ttft_p95_ms": 193.52,
+      "wall_s": 1.804,
+      "errors": 0
+    },
+    {
+      "concurrency": 96,
+      "sys_tps": 10795.2,
+      "per_req_decode_tps": 174.7,
+      "ttft_avg_ms": 256.39,
+      "ttft_p95_ms": 264.94,
+      "wall_s": 2.277,
+      "errors": 0
+    },
+    {
+      "concurrency": 128,
+      "sys_tps": 11749.4,
+      "per_req_decode_tps": 141.6,
+      "ttft_avg_ms": 310.43,
+      "ttft_p95_ms": 320.18,
+      "wall_s": 2.789,
+      "errors": 0
+    }
+  ],
+  "server_meta": {
+    "max_mamba_cache_size": 1069,
+    "max_running_requests": 128,
+    "avail_mem_gb_after_init": 15.04,
+    "server_gen_tps_max": 14680.4
+  }
+}
